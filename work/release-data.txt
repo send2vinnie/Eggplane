@@ -1,0 +1,57 @@
+#Numbered editions
+60501|T-4|Ashiya|Ashiya Special · 802|13 .601 .392 .31 .29|The red trainer has a white sweep across its nose and wings. Only the box illustration shows the pilot, so the helmet and seat are estimates.
+60502|J-15|Flying Shark|Chinese Navy · 552|21 .84 .23 0.366 0.154|The illustration shows a yellow test aircraft with a dark radome. The canopy, pilot and landing gear are inferred from the related Su-33 tooling.
+60503|747-400|Japan|Japanese government · 20-1101|60503 .118 .107 .211 .182|The stepped upper deck has small dark cockpit windows above the red cabin stripe. No flight crew can be seen behind the windows.
+60504|VC-25|Air Force One|Presidential transport · 28000|60504 2.365 .091 .678 .184|The blue nose reaches up to the dark flight deck windows. The reconstruction has four short nacelles and paired wheels. The seal and lettering are simplified.
+60505|747-400D|ANA|All Nippon Airways|60503 .31 .102 0.45 0.145|The window stripe sweeps up to the ANA tail. The wings have red roundels and flat tips, as seen in the box illustration. Window spacing and the unseen lower body are inferred.
+60506|CV-22B|Osprey|US Air Force · 58 OG|25 .745 .32 0.355 0.603|The vertical nacelles have striped propeller tips. The front radar housing, 0027 markings and dark flight helmet distinguish this transport from TH25.
+60507|747|Discovery|Shuttle Carrier Aircraft · N905NA|60507 .636 .119 .304 .59|Discovery rides on struts above the 747. Its closed cargo bay, tapered engine fairing and the extra stabilizer fins follow the stacked kit. Both sets of cockpit windows are opaque.
+60508|F-15|Eagle|JASDF 60th anniversary|1 .28 .13 .195 .213 943;1 .28 .13 0.579 0.592 960|The red and yellow anniversary designs have different nose stripes and fin graphics. The profiles show marking placement only. Helmet and cockpit shapes follow TH1.
+60509|T-4|Kawasaki|JASDF 60th anniversary|13 .19 .13 .196 .196 778;13 .2 .15 0.624 0.604 612|The two star bands and fuselage scripts are blue and red. The side profiles do not reveal the pilots, so both trainers use the TH13 cockpit.
+60510|F-2|Viper Zero|JASDF 60th anniversary|27 .88 .33 .155 .399 F-2A 509;27 .88 .33 0.701 0.454 F-2B 129|Both aircraft have the blue maritime scheme. Look for the white blossom pattern on 509 and the anniversary lettering on 129. One helmet is modeled in each canopy.
+60511|F-15|Eagle|JASDF 60th anniversary II|1 .24 .11 .152 .253 826;1 .24 .11 0.621 0.444 865|The illustrated pair combines blue blossom markings and a dark blue fin on a grey airframe. Cockpit and gear details come from the standard Eagle.
+60512|F-4|F-15|Flight test wing · 60th|5 1 .44 .379 .425 F-4 336 2;1 2.11 .44 0.691 0.462 F-15 801 3|The black Phantom has red and white trim. The pale Eagle carries red accents. Both have smoke-tinted glazing over the crew.
+60513|F-2|T-4|Flight test wing · 60th|27 .53 .35 0.382 0.364 F-2B 101 2;13 .696 .37 0.392 0.356 T-4 601 3|The red and white test F-2 has a black nose and a blue cockpit surround. The T-4 carries a grey finish with orange extremities. Interior details are partially obscured by the glazing.
+60514|F-16|Falcon|Taiwan Air Force|3 .84 .44 0.312 0.427|The box illustration shows a shark mouth below the nose and a white flight helmet above it. The camouflage and pilot colors are estimates from that view.
+60515|F-86|Sabre|Taiwan Air Force · 373|16 .608 .212 .324 .226|The silver Sabre carries a yellow and black checkerboard band. Its small windscreen and cockpit follow the related TH16 casting.
+60516|F-4|Phantom II|302 SQ · Final Year 2019|5 .23 .15 0.195 0.34 428;5 .23 .15 0.659 0.353 399|The white and black retirement schemes feature orange feathers. The decal profiles guide the colors and markings. The cockpit fittings and crew are reconstructed from TH5.
+60517|Zero|Fw 190|Egg World · 1983 revival|8 .48 -.08 0.378 0.203 Zero;11 .41 -.08 0.756 0.202 Fw 190|God Fighter and Wolf Panic have open cockpits with goggled pilots. Their headgear and the rounded engine cowls follow the two suspended models. Scenic bases are omitted.
+60518|F-2|T-4|Egg World · Fire Monster|27 2.26 .355 0.275 0.183 F-2 505;13 .723 .205 0.741 0.166 T-4 731|Fire Monster pairs a blue F-2 with the blue and white Midnight Witch T-4. Only the aircraft are shown. The fantasy dioramas are visible in the photograph.
+60519|F-4|Phantom II|301 & 501 SQ · Final Year 2020|5 2.37 .49 0.413 0.517 315;5 .74 .55 0.604 0.279 433|The grey Phantom has a yellow star band. The green reconnaissance aircraft has a diagonal film motif. Both use the same underlying cockpit geometry.
+60520|F-4|Phantom II|301 SQ · Phantom Forever|5 .732 .345 0.332 0.408|The commemorative aircraft carries blue stars and curved lettering around the cockpit. Dark, reflective glazing limits the visible detail of the pilot.
+#Ace Combat
+SP350|F-22|Raptor|Mobius 1|17 .74 .497 0.279 0.444|The photo shows a bright red flight helmet inside a grey canopy rim. The model has a blue-grey finish and a simplified squadron insignia.
+SP351|Su-33|Flanker D|Yellow 13|21 .92 .535 0.292 0.464|The white helmet sits just above the sill beside the outlined 013. Yellow tips, a white nose and angular grey camouflage follow the main colors of the kit.
+SP353|F-15C|Eagle|Galm 1 · 032|1 .91 .55 0.316 0.478|The grey Eagle has a dark blue wing panel and a white nose. A grey helmet is visible through the smoke-tinted canopy.
+SP354|F-15C|Eagle|Galm 2 · 011|1 2.25 .55 0.67 0.474|The red wing and tail accents distinguish the second Galm aircraft. The canopy covers a small grey helmet.
+SP358|F-14A|Tomcat|Razgriz Squadron · 016|2 .765 .432 0.278 0.444|Red bands run across the black Tomcat. The canopy shows the instrument panels without a visible pilot.
+SP359|F-14A|Tomcat|Wardog Squadron · 016|2 .765 .432 0.278 0.444|The grey fuselage carries a red stripe. The cockpit is represented with instruments and no visible pilot, as in the reference.
+#Egg Girls
+SP372|F-2|Viper Zero|Rei Hazumi · 01|27 .72 .26 0.356 0.434|The deep blue airframe has a pale nose, a framed canopy and white lettering. The printed artwork is simplified.
+SP373|J-15|Flying Shark|Haku Rinfa · 02|21 .77 .355 0.295 0.379|A vented pale helmet and red canopy bows sit above the large 02. The gold floral accents and portrait decal are simplified.
+SP382|P-40|Warhawk|Amy McDonnell · 03|9 2.65 .44 0.431 0.272|A yellow propeller tip contrasts with the blue fuselage. The glazed cockpit is unoccupied and the illustrated decals are simplified.
+SP383|A6M|Zero|Mikumo Shiranagi · 04|8 .58 .343 0.573 0.273|The black cowling, dark green fuselage and white 04 follow the assembled aircraft. The cockpit is unoccupied.
+SP386|Hughes|500|Claire Frost · 05|23 -.37 .146 0.272 0.534|The red medical stripe runs behind the bubble cabin. The aircraft has skids and no side pods. The portrait decal is omitted.
+SP387|T-4|Kawasaki|Sara Mayuki · 06|13 2.625 .15 0.646 0.366|The red cockpit surround and multicolor flames are based on the side view. The small printed graphics and helmet are approximate.
+SP396|Hughes|300|Amy McDonnell · Police|24 2.586 .208 .558 .535|A black police cabin hangs beneath the white and red rotor. The cabin equipment is simplified and the portrait decal is omitted.
+SP397|Fw 190A|Würger|Rei Hazumi · Maid|11 2.76 .176 0.495 0.243|The red cowl ring frames a gold spinner. The small canopy is unoccupied. The printed decoration is simplified.
+SP405|MiG-15|Fagot|Claire Frost · Bunny Girl|22 2.397 .442 0.624 0.381|A white MiG with black and pink trim, a dark annular intake and contrasting underwing tanks. The small graphics are approximate.
+SP422|T-4|Kawasaki|Mikumo Shiranagi · Idol|13 .688 .142 0.275 0.454|The aircraft wears a white and pink scheme with a pink canopy frame. The helmet and printed graphics are approximate.
+SP423|Hughes|500|Lucy McDonnell · Army|23 .529 .083 0.303 0.619|The photograph shows olive paint, a shark mouth below the cabin and a high tail rotor. Illustrated character markings are omitted.
+SP444|T-4|Blue Impulse|Rei Hazumi · Blue Impulse|13 1.004 .224 0.382 0.349|The open Blue Impulse cockpit carries an oversized seated pilot with a red headband. The facial features and clothing are approximate.
+SP465|747|T-Air|Sara Mayuki · Cabin attendant|60503 .622 .098 0.25 0.38|The airline colors, JA413T registration and window row follow the photo. The flight deck is opaque and the illustrated motif is simplified.
+#Macross
+65789|VF-1A/J|Valkyrie|Macross · 011|65789 .83 .29 0.312 0.421|The white fighter has black intake panels, red trim and a red flight helmet beneath the forward bubble.
+65791|VF-1S|Valkyrie|Strike / Super · 001|65791 2.19 .37 0.711 0.451|The model shows the Strike configuration with upper packs, asymmetric armament and a yellow helmet.
+65796|YF-19|Excalibur|Macross Plus|65796 .72 .34 0.323 0.442|The cream, forward-swept airframe surrounds a dark helmet with a contrasting green visor.
+65825|YF-19|Excalibur|Fast Pack & Fold Booster|65825 .62 .31 0.345 0.341|The equipment placement is estimated from the box illustration. Cockpit and pilot geometry follow the standard YF-19.
+65847|VF-1J|Valkyrie|Lynn Minmay · China dress|65847 2.26 .34 0.699 0.434|The red pilot helmet sits under a clear canopy with a pale rim. The aircraft has red striping on white.
+65863|VF-1S|Valkyrie|Lynn Minmay · Stage dress|65863 .53 .19 0.254 0.455|The Strike version has a red helmet, dark equipment packs and red accents around the white airframe.
+65872|YF-19|Excalibur|Myung Fang Lone|65872 .51 .19 0.244 0.482|Cream panels and red markings surround the forward-swept wings. A dark helmet and green visor sit under the tinted canopy.
+65876|VF-1J|Valkyrie|Max & Milia|65876 .96 .39 0.375 0.475 Max;65876 2.26 .38 0.372 0.454 Milia 2|The paired Valkyries have reversed blue and red schemes with white helmet shells. The upper and side markings are simplified.
+65899|VF-1S|Valkyrie|Misa Hayase · Super|65899 .48 .17 0.234 0.459|Green equipment packs sit above the white fuselage. The red helmet and dark visor follow the visible cockpit.
+#Other collaborations
+SP384|F-15|Eagle|Dragon Pilot · 999|1 .77 .14 0.335 0.383|The eye motif crosses the radome seam. The black canopy conceals the interior. No scenery or figures are included.
+CW04|Vox|Aura|Lagrange · Green|64702 1.57 .156 .499 .184|The front view shows white and green panels, four orange openings and a dark visor. No seated crew is visible.
+64703|Vox|Rympha|Lagrange · Blue|64703 .674 .31 .431 .224|The box art guides the indigo ribbons and swept tail. The cockpit is represented by a dark visor.
+64704|Vox|Ignis|Lagrange · Orange|64704 1.24 .48 0.421 0.274|Orange edging and curved white panels follow the box art. Details behind the dark visor are unknown.

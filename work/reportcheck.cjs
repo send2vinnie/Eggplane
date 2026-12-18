@@ -1,0 +1,26 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']})
+ try{
+ const p=await b.newPage({viewport:{width:1280,height:840}})
+ p.setDefaultTimeout(60000)
+ let errors=[]
+ p.on('pageerror',e=>{console.warn(e);errors.push(e)})
+ await p.goto('http://localhost:8080/comparison.html')
+ assert.equal(await p.locator('article').count(),91)
+ assert.equal(await p.locator('figure img').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.length}),301)
+ await p.screenshot({path:'work/report.jpg'})
+ await p.click('article:nth-of-type(1) figure:nth-of-type(2) button')
+ assert.ok(await p.locator('dialog').isVisible())
+ await p.click('dialog button')
+ await p.selectOption('select','SP444')
+ await p.click('#cockpit')
+ await p.screenshot({path:'work/reportpilot.jpg'})
+ await p.setViewportSize({width:390,height:844});await p.selectOption('select','60512b')
+ await p.screenshot({path:'work/reportpair.jpg'})
+ await p.click('#whole');await p.selectOption('select','TH28')
+ await p.screenshot({path:'work/reportmobile.jpg'})
+ assert.equal(errors.length,0)
+ console.log('91 rows, 301 images loaded and tested')
+ }finally{await b.close()}
+})()
