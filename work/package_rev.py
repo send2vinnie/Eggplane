@@ -5,8 +5,8 @@ import csv,json,subprocess
 out=Path('output')
 catalog=json.loads(subprocess.check_output(['node','-e','console.log(JSON.stringify(require("./work/records.cjs")))']))
 records=catalog['records']
-files={'package.json','package-lock.json'}
-files.update('work/'+name for name in '''main.js shared.js fighters.js props.js rotor.js jets.js special.js naval.js boeing.js scifi.js vox.js hall.js controls.js inspect.js index inspect.css observations.txt views.json release-data.txt legacy.tsv records.cjs bundle.cjs engine.cjs report.cjs look.cjs studio.js detail.js detail.cjs capture.cjs verify.cjs extended.cjs reportcheck.cjs package_rev.py'''.split())
+files={'package.json','package-lock.json','part-comparison.html'}
+files.update('work/'+name for name in '''main.js refinement.js dimensions.cjs dimensions.csv fit-parts.py kit_measurements.py check-fit.cjs score-fit.py refresh.cjs shared.js fighters.js props.js rotor.js jets.js special.js naval.js boeing.js scifi.js vox.js hall.js controls.js inspect.js index inspect.css observations.txt views.json release-data.txt legacy.tsv records.cjs bundle.cjs engine.cjs report.cjs look.cjs studio.js detail.js detail.cjs capture.cjs verify.cjs extended.cjs reportcheck.cjs package_rev.py'''.split())
 for r in records:
  for m in r['members']:
   files.add('work/'+m['thumb'])
@@ -26,8 +26,8 @@ with (out/'catalog.csv').open('w',encoding='utf-8-sig',newline='') as stream:
   writer.writerow(['History only',code,title,period,'',0,'',base,'Scalemates' if 'scalemates' in source else 'Japanese release chronology',source,'Related aircraft only. Historical paint, figures and accessories may differ.'])
 with ZipFile(out/'pavilion-source.zip','w',ZIP_DEFLATED) as z:
  for f in sorted(files):z.write(f)
- z.write('node_modules/three/LICENSE','THREE-LICENSE.txt')
- for f in ['silhouette-gaps.html','silhouette-gaps.csv','part-comparison.html']:
+ z.write('THREE-LICENSE.txt')
+ for f in ['silhouette-gaps.html','silhouette-gaps.csv']:
   if (out/f).exists():z.write(out/f,f)
  z.writestr('README.md','''# Egg Plane Pavilion
 

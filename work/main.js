@@ -125,6 +125,7 @@ function badge(p,i,x,y,z,size,s,top=false){
 }
 // Shape knobs measured against the kit photos (README, "Silhouette fit"): per factory, with
 // per-edition entries such as "23/SP386" taking precedence over the factory entry.
+// PART_RESIDUALS
 const KNOB={
  '23/':{rot:0.58},
  '23/SP386':{rot:0.46},
@@ -585,7 +586,16 @@ function unmirror(p){
  })
  return p
 }
-function plane(i,edition=''){const p=groundTag(build(i,edition));partXform(p,(name,d)=>knob(i,edition,name,d));const q=unmirror(settle(FIT[i]?morph(p,FIT[i]):p));return ground(GLUE_OFF?q:glue(q,GLUE_AT[i+'/'+edition]??GLUE_AT[i]??''))}
+function plane(i,edition=''){
+ const p=groundTag(build(i,edition))
+ partXform(p,(name,d)=>knob(i,edition,name,d))
+ // Correct in the part's fitted frame, before the skin and gear are seated.
+ // Aura supplies the only frontal hood measurement for all three Vox kits.
+ const residual=refinement[i]??(i===64703||i===64704?refinement[64702]:null)
+ if(residual)partXform(p,(name,d)=>residual[name]??d)
+ const q=unmirror(settle(FIT[i]?morph(p,FIT[i]):p))
+ return ground(GLUE_OFF?q:glue(q,GLUE_AT[i+'/'+edition]??GLUE_AT[i]??''))
+}
 // Ground contact. Every model is built standing on the plinth (y=-1.36) on its tyres, skids or stand. The part
 // fit and the silhouette morph move the gear with the airframe, which left tyres hovering above the plinth or
 // sunk into it. The parts that touch the plinth as built are tagged first; at the end the model is pitched by

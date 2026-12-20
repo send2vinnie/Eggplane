@@ -1,5 +1,5 @@
-window.capture=(i,yaw,pitch,width,height,fill,bg,edition)=>{
- const model=compact(plane(i,edition))
+window.capture=(i,yaw,pitch,width,height,fill,bg,edition,existing)=>{
+ const model=existing||compact(plane(i,edition))
  model.rotation.y=yaw;model.updateMatrixWorld(true)
  renderer.setSize(width,height)
  camera.aspect=width/height;camera.fov=13;camera.updateProjectionMatrix()
@@ -17,6 +17,7 @@ window.capture=(i,yaw,pitch,width,height,fill,bg,edition)=>{
  scene.background=bg?new T.Color(bg):null
  renderer.render(scene,camera)
  let image=renderer.domElement.toDataURL('image/webp',.96)
+ if(existing)return image
  model.removeFromParent();model.traverse(a=>{a.geometry?.dispose();a.material?.map?.dispose();a.material?.dispose()})
  return image
 }
