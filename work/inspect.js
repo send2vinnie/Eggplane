@@ -61,6 +61,28 @@ function frame(t){
  requestAnimationFrame(frame)
 }
 const drawings=new Map()
+// Keep guest drawings on this browser only. Fall back to the in-memory
+// comparison when storage is unavailable (for example, offline file URLs).
+const drawingKey=code=>new URL('./local-drawing/'+code,location.href).href
+const drawingStore=window.isSecureContext&&window.caches
+ ?caches.open('eggplane-drawings-v1').catch(()=>null):Promise.resolve(null)
+const drawingReady=drawingStore.then(async store=>{
+ if(!store)return
+ for(const r of records.filter(r=>r.guest)){
+  const result=await store.match(drawingKey(r.code))
+  if(result)drawings.set(r.code,URL.createObjectURL(await result.blob()))
+ }
+}).catch(()=>{})
+async function saveDrawing(code,file){
+ const store=await drawingStore
+ if(!store)return false
+ try{
+  if(file)await store.put(drawingKey(code),new Response(file))
+  else await store.delete(drawingKey(code))
+  return true
+ }catch{return false}
+}
+
 function toggleFocus(show){
  cockpit=show;zoom=1;[yaw,pitch]=aircraft().view
  const image=$('#photo')
@@ -114,11 +136,15 @@ function inspect(i,detail=false,version=i===idx?member:0){
    img.src=custom||assets[v.ref]
    img.alt=custom?'Local drawing of '+name:r.kind+' of '+name
    caption.textContent=custom?'Local drawing · '+name:original
+   if(custom)choose.textContent='Change drawing'
    resetImage.hidden=!custom
    caption.append(choose,resetImage,input)
   }
+  choose.disabled=true
+  drawingReady.then(()=>{choose.disabled=false;update()})
   choose.onclick=()=>input.click()
-  resetImage.onclick=()=>{
+  resetImage.onclick=async()=>{
+   await saveDrawing(r.code,null)
    URL.revokeObjectURL(drawings.get(r.code))
    drawings.delete(r.code);update()
   }
@@ -132,7 +158,9 @@ function inspect(i,detail=false,version=i===idx?member:0){
     URL.revokeObjectURL(url);choose.textContent='Invalid image · Try again';return
    }
    if(drawings.has(r.code))URL.revokeObjectURL(drawings.get(r.code))
-   drawings.set(r.code,url);choose.textContent='Compare local drawing';update()
+   drawings.set(r.code,url);update()
+   const saved=await saveDrawing(r.code,file)
+   choose.textContent=saved?'Change drawing':'Change drawing · session only'
   }
   update()
  }else img.src=assets[v.ref]
@@ -199,6 +227,12 @@ function renderResults(){
     item.setAttribute('role','button');item.tabIndex=0;item.dataset.compare=j+1;item.dataset.side=k
     item.innerHTML='<h3>'+r.code+' · '+r.name+' '+r.sub+(v.label?' · '+v.label:'')+' ↗</h3><div class="compare pair"><figure><img alt="3D rendering"><figcaption>3D model</figcaption></figure><figure><img alt="'+r.kind+'"><figcaption>'+r.kind+(r.guest?' · '+r.name:' · Hasegawa')+(r.kind==='Box art'?' via Scalemates':'')+'</figcaption></figure></div><p>'+r.note+'</p>'
     const [a,b]=item.querySelectorAll('img');a.src=assets[v.thumb];b.src=assets[v.ref]
+    if(r.guest)drawingReady.then(()=>{
+     const custom=drawings.get(r.code)
+     if(!custom)return
+     b.src=custom;b.alt='Local drawing of '+r.name
+     b.nextElementSibling.textContent='Local drawing · '+r.name
+    })
     target.append(item)
    }
   })
