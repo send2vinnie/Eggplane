@@ -86,7 +86,7 @@ if(i===3501||i===3502){
   })
   // Unroll the outside of the duct along the wing chord. The opening
   // narrows to a single sample at the leading and trailing edges.
-  const root=[],rim=[],seam=upper?0:d?25:39
+  const root=[],rim=[],seam=upper?0:d?24:39
   const length=d?1.952:1.613
   const radii=rows.map(([x,r])=>[x,r,0])
   const stations=Array.from({length:half+1},(_,k)=>{
@@ -199,7 +199,12 @@ if(i===3501||i===3502){
   function surface(z,t,top){
    const {h,w}=hullAt(depth,z),line=hullAt(chord,z)
    const camber=Math.pow(Math.max(0,4*t*(1-t)),.46)*(1.12-.29*t)
-   return [line.w+t*line.h,level+(top?h:-w)*camber,z]
+   // Curl the leading corner forward in plan, fading into the same
+   // wing skin at the trailing edge. Round off the outboard section.
+   const curl=d?Math.max(0,1-(tip-z)/.155)**3:0
+   const end=d?Math.max(0,1-(tip-z)/.038):0
+   const thickness=Math.sqrt(Math.max(.025,1-end*end))
+   return [line.w+t*line.h-.264*curl*(1-t)**2,level+(top?h:-w)*camber*thickness,z]
   }
   // One continuous airfoil per station, with shared vertices around both edges.
   const pts=[],indices=[],M=80,blendRows=36
@@ -217,6 +222,11 @@ if(i===3501||i===3502){
    const start=new T.Vector3(delta.x*.31,-q*(d?.022:.092),run*.37)
    if(q<0)start.set(-.013*q,-q*.13,-.025*q)
    start.lerp(new T.Vector3(.039,0,.009),Math.pow(Math.abs(Math.cos(j*2*pi/N)),12))
+   // Continue the slope of the intake lip into the swept leading edge.
+   if(d&&t<.25){
+    const span=run*.38
+    start.lerp(new T.Vector3(.73*span,.008,span),1-T.MathUtils.smoothstep(t,0,.25))
+   }
    return new T.CubicBezierCurve3(a,a.clone().add(start),inward.sub(exit),b)
   })
   for(let row=0;row<=M;row++){
@@ -241,7 +251,7 @@ if(i===3501||i===3502){
   for(const fraction of [.105,.824]){
    loop(side,ink,Array.from({length:20},(_,j)=>surface(T.MathUtils.lerp(shoulder,tip-.04,j/19),fraction,true)),.004)
   }
-  if(d)ball(side,skin,.707,level,tip,.42,.043,.054)
+
   // Segmented control surfaces and navigation lights.
   if(!d){
    ball(side,new T.MeshBasicMaterial({color:s===1?0xff5130:0x4affb7}),.697,.036,1.953,.041,.014,.025)
@@ -434,7 +444,7 @@ if(i===3501||i===3502){
     const front=d?-1.042+.69*(z-.614)-.255*(sign*y+.46):-.565+.68*(z-.683)-.296*(sign*y+.224)
     const start=d?-.145+.84*(z-1.029):front
     const clear=step(x-front,.175,.47)*(d&&sign>0?1-step(y,-.16,.025)*(1-step(x-start,.046,.29)):1)
-    const mask=clear*step(z,.31,.53)*(1-step(z,.89,1.226))*step(y,d&&sign>0?-.21:-.03,d&&sign>0?-.085:.105)*(1-step(y,.54,.81))*(1-step(x,.79,1.42))
+    const mask=clear*step(z,.31,.53)*(1-step(z,d?.83:.89,d?1.085:1.226))*step(y,d&&sign>0?-.21:-.03,d&&sign>0?-.085:.105)*(1-step(y,.54,.81))*(1-step(x,.79,1.42))
     const weight=mask*(1-step(depth,.012,.136))*(1-step(-depth,.007,.052))
     if(weight<=0)continue
     const rise=sample(fair,col,u)-sample(field,col,u)
