@@ -80,13 +80,13 @@ function inspect(i,detail=false,version=i===idx?member:0){
  inspecting=true
  const r=current(),v=aircraft(),{name,sub,more:extra}=r,box=r.kind==='Box art'
  const html='<h2><small>'+codeLabel(r)+'</small>'+name+(r.members.length>1&&r.members[0].i!==r.members[1].i?' &amp; ':' ')+sub+'</h2>'+
- '<div id="tools"><div class="tabset"><button id="whole">'+(r.guest?'Whole ship':'Whole kit')+'</button><button id="focus">'+(r.guest?'Bridge':idx===6?'Astronaut':v.i===60507?'747 cockpit':'Cockpit')+'</button>'+(v.i===60507?'<button id="orbiter">Shuttle cockpit</button>':'')+'</div>'+
+ '<div id="tools"><div class="tabset"><button id="whole">'+(r.code==='YMT'?'Whole ship':r.guest?'Whole aircraft':'Whole kit')+'</button><button id="focus">'+(r.code==='YMT'?'Bridge':idx===6?'Astronaut':v.i===60507?'747 cockpit':'Cockpit')+'</button>'+(v.i===60507?'<button id="orbiter">Shuttle cockpit</button>':'')+'</div>'+
  (pairButtons()||'<p class="mini">Drag to rotate · Scroll to zoom</p>')+'<div class="buttons"><button id="before" aria-label="Previous kit">'+$('#prev').innerHTML+'</button><span>'+idx+' / '+total+'</span><button id="after" aria-label="Next kit">'+$('#next').innerHTML+'</button></div></div>'+
- '<div class="study"><figure><div class="modelview" id="live"></div><figcaption>Interactive 3D model'+(v.label?' · '+v.label:'')+'</figcaption></figure><figure><div class="photo"><img id="photo" alt="'+r.kind+' of '+name+'"></div><figcaption>'+r.kind+(r.guest?' · Yamato':' · Hasegawa')+(box?' via Scalemates':'')+'</figcaption></figure></div>'+
+ '<div class="study"><figure><div class="modelview" id="live"></div><figcaption>Interactive 3D model'+(v.label?' · '+v.label:'')+'</figcaption></figure><figure><div class="photo"><img id="photo" alt="'+r.kind+' of '+name+'"></div><figcaption>'+r.kind+(r.guest?' · '+r.name:' · Hasegawa')+(box?' via Scalemates':'')+'</figcaption></figure></div>'+
  '<p class="description"><strong>'+r.title+'</strong> · '+r.note+'</p>'+
  '<p class="disclosure">'+(r.guest?'Special exhibit based on the supplied concept art. Dimensions and hidden details are estimated.':(r.kind!=='Kit photo'?'No assembled-kit photo is included for this release. ':'')+'Dimensions, markings and hidden cockpit details are estimates. Separate figures and dioramas are excluded.')+'</p>'+
  (extra.length?'<details class="alternate"><summary>Additional references ('+extra.length+')</summary>'+extra.map(f=>'<img alt="Additional design reference" src="'+assets[f]+'">').join('')+'</details>':'')+
- '<a class="source" href="'+r.source+'" rel="noopener" target="_blank">'+(r.guest?'Original design':box?'Scalemates listing':'Hasegawa product page')+' ↗</a><button class="return">Collection</button>'
+ (r.source?'<a class="source" href="'+r.source+'" rel="noopener" target="_blank">'+(r.guest?'Original design':box?'Scalemates listing':'Hasegawa product page')+' ↗</a>':'')+'<button class="return">Collection</button>'
  $('#content').innerHTML=html
  $('#live').append(canvas);fit=fitModel()
  if(!dialog.open)dialog.showModal()
@@ -122,7 +122,7 @@ function browse(mode){
  const groups=[...new Set((past?legacy.map(r=>r[2]):records.map(r=>r.group)))]
  if(!groups.includes(activeGroup))activeGroup=''
  $('#content').innerHTML='<div class="browsebar"><h2>'+(past?'Release history':grid?'Collection · '+total+' exhibits':'Kit comparison')+'</h2><div class="tabset"><button id="kits" aria-pressed="'+grid+'">Collection</button><button id="compareAll" aria-pressed="'+(!past&&!grid)+'">Compare all</button><button id="past" aria-pressed="'+past+'">History · '+legacy.length+'</button></div></div>'+
- '<p class="intro">'+(past?'Earlier releases are linked to related airframes. Paint, markings and accessories may differ.':grid?sum+' views across '+(total-1)+' releases and one guest exhibit. Select a ×2 kit to switch between both aircraft.':'Select a pair to inspect the model alongside its reference.')+'</p>'+
+ '<p class="intro">'+(past?'Earlier releases are linked to related airframes. Paint, markings and accessories may differ.':grid?sum+' views across '+records.filter(r=>!r.guest).length+' releases and '+records.filter(r=>r.guest).length+' guest exhibits. Select a ×2 kit to switch between both aircraft.':'Select a pair to inspect the model alongside its reference.')+'</p>'+
  '<div class="find"><input type="search" id="search" placeholder="Search by kit, aircraft or name" aria-label="Search collection"><select id="filter" aria-label="Filter collection"><option value="">'+(past?'All periods':'All series')+'</option>'+groups.map(g=>'<option>'+g+'</option>').join('')+'</select><strong id="matches"></strong></div>'+
  (grid?'<section id="results"></section>':'<div id="results" class="'+(past?'timeline':'pairs')+'"></div>')+
  '<p class="footnote">Independent model study · Hasegawa たまごひこーき. The catalog counts product numbers. It excludes retailer assortments and external bundles. Photos and illustrations belong to their respective rights holders.</p>'
@@ -162,7 +162,7 @@ function renderResults(){
     count++
     const item=document.createElement('div')
     item.setAttribute('role','button');item.tabIndex=0;item.dataset.compare=j+1;item.dataset.side=k
-    item.innerHTML='<h3>'+r.code+' · '+r.name+' '+r.sub+(v.label?' · '+v.label:'')+' ↗</h3><div class="compare pair"><figure><img alt="3D rendering"><figcaption>3D model</figcaption></figure><figure><img alt="'+r.kind+'"><figcaption>'+r.kind+(r.guest?' · Yamato':' · Hasegawa')+(r.kind==='Box art'?' via Scalemates':'')+'</figcaption></figure></div><p>'+r.note+'</p>'
+    item.innerHTML='<h3>'+r.code+' · '+r.name+' '+r.sub+(v.label?' · '+v.label:'')+' ↗</h3><div class="compare pair"><figure><img alt="3D rendering"><figcaption>3D model</figcaption></figure><figure><img alt="'+r.kind+'"><figcaption>'+r.kind+(r.guest?' · '+r.name:' · Hasegawa')+(r.kind==='Box art'?' via Scalemates':'')+'</figcaption></figure></div><p>'+r.note+'</p>'
     const [a,b]=item.querySelectorAll('img');a.src=assets[v.thumb];b.src=assets[v.ref]
     target.append(item)
    }
@@ -208,6 +208,6 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();scale(Math.exp(-e.deltaY*
 onresize=()=>{if(inspecting)toggleFocus(cockpit);dirty=true}
 
 if(navigator.maxTouchPoints)$('#hint').innerHTML='Drag to rotate · Pinch to zoom'
-const yamatoIndex=records.findIndex(r=>r.code==='YMT')+1
-window.addEventListener('hashchange',()=>{if(location.hash==='#yamato'){if(dialog.open)dialog.close();change(yamatoIndex)}})
-change(location.hash==='#yamato'?yamatoIndex:7);requestAnimationFrame(frame)
+const linkedIndex=()=>records.findIndex(r=>r.slug&&location.hash==='#'+r.slug)+1
+window.addEventListener('hashchange',()=>{if(linkedIndex()){if(dialog.open)dialog.close();change(linkedIndex())}})
+change(linkedIndex()||7);requestAnimationFrame(frame)

@@ -99,3 +99,7 @@ On the F-22 (factory 17) and the Su-33 and J-15 (factory 21) the part fit moved 
 [Open Yamato](https://send2vinnie.github.io/Eggplane/#yamato) to inspect the egg-shaped space battleship. Its bridge view and six-view design sheet are available through **Compare design**. The model uses the supplied [perspective study](https://chatgpt.com/s/m_6b27deaa7bdc8191b8255c34be8b43f5) and [orthographic views](https://chatgpt.com/s/m_6b27de2814448191a4a947a7ec731d7c). It is a separate concept exhibit outside the Hasegawa release catalog.
 
 Run `node work/refresh.cjs YMT` to regenerate the previews and `node work/export-yamato.cjs Yamato.glb` to export the ship with embedded textures. After bundling and serving the pavilion locally on port 8080, run `node work/ytest.cjs` to test the direct link, comparison, mobile search and navigation.
+
+### Guest aircraft
+
+[The F-35](https://send2vinnie.github.io/Eggplane/#f-35) and [DARKSTAR](https://send2vinnie.github.io/Eggplane/#darkstar) are based on supplied concept drawings. **Inspect model** pairs the interactive aircraft with a side render. Use **Cockpit** for a close view of the pilot. Run `node work/refresh.cjs F35 DST` before bundling after changes to `work/stealth.js`.
