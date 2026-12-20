@@ -55,6 +55,7 @@ if(i===3501||i===3502){
  }else ball(p,ink,-1.38,-.315,0,.174,.103,.154)
  // Closed intake tunnels. Each section runs around the mouth from
  // the inner shoulder to the outboard lip, then back under the belly.
+ const panels=[{g:shell.geometry,side:0}],joins=[]
  const N=64,half=N/2
  function inlet(side,upper=false){
   const outline=upper?
@@ -140,6 +141,7 @@ if(i===3501||i===3502){
    material.side=T.DoubleSide
    const part=mesh(side,g,material,0,0,0)
    if(cap)endRing(part,(rings.length-1)*(n+1),n,1,material!==casing)
+   if(material===casing)panels.push({g,side:side.scale.z})
    return normals
   }
   casing.map.wrapT=T.RepeatWrapping
@@ -233,16 +235,8 @@ if(i===3501||i===3502){
   const foil=new T.BufferGeometry()
   foil.setAttribute('position',new T.Float32BufferAttribute(pts,3))
   foil.setIndex(indices);foil.computeVertexNormals()
-  // Keep the texture split but use the same normal on both sides of it.
-  const normals=foil.attributes.normal
-  for(let j=0;j<N;j++){
-   const a=new T.Vector3().fromBufferAttribute(normals,j)
-   const b=new T.Vector3().fromBufferAttribute(casingNormals,rim[j])
-   const v=a.add(b).normalize()
-   normals.setXYZ(j,v.x,v.y,v.z)
-   casingNormals.setXYZ(rim[j],v.x,v.y,v.z)
-   if(j===0||j===half)casingNormals.setXYZ(rim[j]-80,v.x,v.y,v.z)
-  }
+  panels.push({g:foil,side:s})
+  joins.push({foil,rim,casingNormals})
   mesh(side,foil,mat(skin,.24,.45),0,0,0)
   for(const fraction of [.105,.824]){
    loop(side,ink,Array.from({length:20},(_,j)=>surface(T.MathUtils.lerp(shoulder,tip-.04,j/19),fraction,true)),.004)
@@ -377,6 +371,93 @@ if(i===3501||i===3502){
   rod(pilot,suit,[-.099,-.399,-.198],[-.283,-.108,-.266],.06)
   ball(pilot,suit,-.293,-.084,-.268,.047,.064,.062)
   for(let j=-2;j<=2;j++)rod(pilot,suit,[-.295,-.065,-.268+j*.018],[-.318,.027-.009*j*j,-.27+j*.039],.013)
+ }
+ // Sweep oblique cross sections across the shell, casing and wing. Smooth
+ // their combined outer contour so each part follows the same fillet.
+ function fairShoulder(sign){
+  const n=192,scale=60,diag=Math.SQRT1_2
+  const field=new Float32Array(n*n).fill(-1)
+  for(const {g,side} of panels){
+   if(side<0)continue
+   const pos=g.attributes.position,idx=g.index.array
+   const xs=[],us=[],hs=[]
+   for(let j=0;j<pos.count;j++){
+    const z=pos.getZ(j),y=pos.getY(j)*sign
+    xs.push(pos.getX(j)*scale+88)
+    us.push((z-y)*diag*scale+47)
+    hs.push((z+y)*diag)
+   }
+   for(let j=0;j<idx.length;j+=3){
+    const a=idx[j],b=idx[j+1],c=idx[j+2]
+    const x=xs[a],u=us[a],dx=xs[b]-x,du=us[b]-u,ex=xs[c]-x,eu=us[c]-u
+    const det=dx*eu-ex*du
+    if(Math.abs(det)<1e-7)continue
+    const right=Math.min(n-1,Math.max(x,xs[b],xs[c]))
+    const end=Math.min(n-1,Math.max(u,us[b],us[c]))
+    for(let row=Math.max(0,Math.ceil(Math.min(u,us[b],us[c])));row<=end;row++){
+     for(let col=Math.max(0,Math.ceil(Math.min(x,xs[b],xs[c])));col<=right;col++){
+      const s=((col-x)*eu-(row-u)*ex)/det,t=(dx*(row-u)-du*(col-x))/det
+      if(s<-.0001||t<-.0001||s+t>1.0001)continue
+      const id=row*n+col
+      field[id]=Math.max(field[id],hs[a]+s*(hs[b]-hs[a])+t*(hs[c]-hs[a]))
+     }
+    }
+   }
+  }
+  function blur(src,stride,r){
+   const dst=src.slice()
+   for(let row=r;row<n-r;row++)for(let col=r;col<n-r;col++){
+    const id=row*n+col
+    let sum=0,count=0
+    for(let k=-r;k<=r;k++){
+     const value=src[id+k*stride]
+     if(value>0){sum+=value;count++}
+    }
+    if(count)dst[id]=sum/count
+   }
+   return dst
+  }
+  let fair=field
+  for(let i=0;i<3;i++)fair=blur(blur(fair,n,sign>0?10:7),1,5)
+  const sample=(grid,x,u)=>{
+   const a=Math.floor(x),b=Math.floor(u),i=a+b*n
+   return (1-u+b)*((1-x+a)*grid[i]+(x-a)*grid[i+1])+(u-b)*((1-x+a)*grid[i+n]+(x-a)*grid[i+n+1])
+  }
+  const step=T.MathUtils.smoothstep
+  for(const {g} of panels){
+   const pos=g.attributes.position
+   for(let j=0;j<pos.count;j++){
+    const x=pos.getX(j),y=pos.getY(j)*sign,z=Math.abs(pos.getZ(j))
+    if(x< -1.16||x>1.42||z<.31||z>1.48||y<-.21||y>.81)continue
+    const u=(z-y)*diag*scale+47,col=x*scale+88
+    const depth=sample(field,col,u)-(z+y)*diag
+    const front=d?-1.042+.69*(z-.614)-.255*(sign*y+.46):-.565+.68*(z-.683)-.296*(sign*y+.224)
+    const start=d?-.145+.84*(z-1.029):front
+    const clear=step(x-front,.175,.47)*(d&&sign>0?1-step(y,-.16,.025)*(1-step(x-start,.046,.29)):1)
+    const mask=clear*step(z,.31,.53)*(1-step(z,.89,1.226))*step(y,d&&sign>0?-.21:-.03,d&&sign>0?-.085:.105)*(1-step(y,.54,.81))*(1-step(x,.79,1.42))
+    const weight=mask*(1-step(depth,.012,.136))*(1-step(-depth,.007,.052))
+    if(weight<=0)continue
+    const rise=sample(fair,col,u)-sample(field,col,u)
+    const height=.92*weight*Math.max(0,Math.min(.12,rise))*diag
+    pos.setY(j,(y+height)*sign)
+    pos.setZ(j,(z+height)*Math.sign(pos.getZ(j)))
+   }
+   g.computeVertexNormals()
+  }
+ }
+ fairShoulder(1)
+ fairShoulder(-1)
+ for(const {foil,rim,casingNormals} of joins){
+  // Keep the texture split but use the same normal on both sides of it.
+  const normals=foil.attributes.normal
+  for(let j=0;j<N;j++){
+   const a=new T.Vector3().fromBufferAttribute(normals,j)
+   const b=new T.Vector3().fromBufferAttribute(casingNormals,rim[j])
+   const v=a.add(b).normalize()
+   normals.setXYZ(j,v.x,v.y,v.z)
+   casingNormals.setXYZ(rim[j],v.x,v.y,v.z)
+   if(j===0||j===half)casingNormals.setXYZ(rim[j]-80,v.x,v.y,v.z)
+  }
  }
  // Shape the Lightning's barrel in aircraft coordinates. Identical points
  // on the two sides of each texture boundary receive identical offsets.
