@@ -679,7 +679,7 @@ if(is(1,2,3,4,5,14,15,27)){
    :[[.906,.32],[1.456,1.421],[1.806,1.384],[1.891,1.227],[1.821,.504],[1.391,.429]]
   const stab=part(group(g,0,phantom?.922:falcon?-.08:cat?-.024:hornet?-.048:.063,0),'htail')
   stab.rotation.x=phantom?.323:cat?.044:falcon?.035:0
-  sheet(stab,plan,.018,false,({line})=>{
+  const stabilator=sheet(stab,plan,.018,false,({line})=>{
    if(i===14){line(red,.084,[1.211,1.37],[1.917,1.331]);line(blue,.079,[1.211,1.22],[1.917,1.19])}
    if(demo)line(red,.193,[1.19,1.297],[1.858,1.297])
    if(swim)line(white,.161,[1.19,1.297],[1.858,1.297])
@@ -689,6 +689,12 @@ if(is(1,2,3,4,5,14,15,27)){
    const hinge=([x,z],[u,v])=>[x*.29+u*.71,z*.29+v*.71]
    line('#1829367b',.009,hinge(plan[0],phantom?plan.at(-1):plan.at(-2)),hinge(plan[1],plan[2]))
   })
+  if(phantom){
+   // Work in the panel plane before anhedral. Keep the root midpoint
+   // fixed and carry each edition’s tip stripe and hinge with the panel.
+   const x=(plan[0][0]+plan[3][0])/2,z=(plan[0][1]+plan[3][1])/2
+   stabilator.geometry.translate(-x,-z,0).scale(.82,.78,1).translate(x,z,0)
+  }
   if(sky){ /* The 999 aircraft is displayed with clean wings. */ }else if(eagle){
    const wx=K('wingX',0)  // the pylon hangs from the wing, which the part fit moved
    onto(box(g,finish,.093+wx,.135,1.382,.456,.32,.075),[0,1,0],'stretch',.008)
