@@ -26,7 +26,7 @@ with (out/'catalog.csv').open('w',encoding='utf-8-sig',newline='') as stream:
   writer.writerow(['History only',code,title,period,'',0,'',base,'Scalemates' if 'scalemates' in source else 'Japanese release chronology',source,'Related aircraft only. Historical paint, figures and accessories may differ.'])
 with ZipFile(out/'pavilion-source.zip','w',ZIP_DEFLATED) as z:
  for f in sorted(files):z.write(f)
- z.write('node_modules/three/LICENSE','THREE-LICENSE.txt')
+ z.write('THREE-LICENSE.txt')
  for f in ['silhouette-gaps.html','silhouette-gaps.csv']:
   if (out/f).exists():z.write(out/f,f)
  z.writestr('README.md','''# Egg Plane Pavilion

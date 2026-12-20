@@ -15,6 +15,7 @@ module.exports=(i,id)=>{
  const g=groups.get(i)
  if(!g){
   if(i===23)return '<p>Cabin and tail boom proportions were adjusted from the Hughes 500 outline overlays. No part size estimates were available.</p>'
+  if(i===64702)return '<p>The frontal kit view guided the hood height. The earlier mesh grouped the hood with the body, so no separate hood measurement is available for comparison.</p>'
   if(i===64703||i===64704)return '<p>The cockpit adjustment follows the related Vox Aura tooling. Its dimensions are unverified for this release.</p>'
   return ''
  }
