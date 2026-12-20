@@ -16,6 +16,10 @@ The fighter, naval jet and trainer factories set the tailplane outline, height a
 
 Run `node work/check-tails.cjs` to check the assembled jet families with separate horizontal stabilizers. Pass codes such as `TH3 TH5 SP350` for individual views. The check uses triangle intersections to verify that each fin meets the body and clears the canopy, and that both stabilizers meet the fuselage or fin and clear the main wings. These tests check attachment and clearance. The photographs provide limited information about the exact mounting angles.
 
+### Rear closures
+
+The Phantom has shorter exhaust ducts and a raised stabilizer fairing. The shared loft builder, split fuselage shells and fighter ducts record their end rings. After fitting, the model closes those rings with triangles sharing the skin vertices. Recessed intakes and exhausts with their own internal walls and back plates keep their depth. The per-view `ends` count in `check-fit.cjs` counts closed rims. Each rim segment is checked for two incident triangles per edge. It does not certify the entire scene as a single printable solid.
+
 ### Reproduce the checks
 
 Use Chromium at /usr/bin/chromium or set CHROMIUM to its executable path. The following commands use a temporary directory for the previous source. Run from the repository root with dependencies installed.

@@ -1,5 +1,36 @@
+// Record perimeter vertices while the loft grid is known. Close it after
+// fitting, using the actual deformed rim so there is no gap at the seam.
+function endRing(m,start,segments,stride=1,forward=false){
+ const rim=Array.from({length:segments+1},(_,j)=>start+j*stride)
+ ;(m.userData.endRings??=[]).push({rim,forward})
+ return m
+}
+function closeEnds(p){
+ p.traverse(m=>{
+  if(!m.userData.endRings)return
+  const g=m.geometry,pos=g.attributes.position,idx=Array.from(g.index.array)
+  for(const {rim,forward} of m.userData.endRings){
+   const a=rim[0],b=rim.at(-1)
+   // A full ring repeats the seam vertex. A half shell ends on the centreline.
+   const closed=Math.hypot(pos.getY(a)-pos.getY(b),pos.getZ(a)-pos.getZ(b))<1e-5
+   let area=0
+   for(let j=1;j<rim.length;j++){
+    const u=rim[j-1],v=rim[j]
+    area+=pos.getY(u)*pos.getZ(v)-pos.getZ(u)*pos.getY(v)
+   }
+   area+=pos.getY(b)*pos.getZ(a)-pos.getZ(b)*pos.getY(a)
+   for(let j=1;j<rim.length-(closed?2:1);j++){
+    const u=rim[j],v=rim[j+1]
+    if((area>0)!==forward)idx.push(a,u,v)
+    else idx.push(a,v,u)
+   }
+  }
+  g.setIndex(idx)
+ })
+ return p
+}
 // Cubic Hermite sections with monotone tangents to avoid overshooting the mould.
-function hull(parent,c,stations,N=72,res=26) {
+function hull(parent,c,stations,N=72,res=26,ends='both') {
  const pts=[],idx=[],uv=[],first=stations[0][0],last=stations[stations.length-1][0]
  const val=(i,d)=>stations[i][d]??0
  function tangent(i,d){
@@ -28,7 +59,10 @@ function hull(parent,c,stations,N=72,res=26) {
  g.setIndex(idx);g.computeVertexNormals()
  let n=g.attributes.normal
  for(let j=0;j<n.count;j+=N+1){let a=new T.Vector3().fromBufferAttribute(n,j).add(new T.Vector3().fromBufferAttribute(n,j+N)).normalize();n.setXYZ(j,...a.toArray());n.setXYZ(j+N,...a.toArray())}
- return mesh(parent,g,c,0,0,0)
+ const shell=mesh(parent,g,c,0,0,0)
+ if(ends==='both')endRing(shell,0,N,1,true)
+ if(ends!=='ports')endRing(shell,n.count-N-1,N)
+ return shell
 }
 // Half height, half width and centre line of a hull() profile at x, by the same interpolation as hull().
 function hullAt(stations,x){

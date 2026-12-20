@@ -221,6 +221,7 @@ if(is(7,8,9,10,11,12,28)){
   // The fit was measured on the even 192 x 96 grid: keep that frame so no proportions move.
   const b=new T.Box3(),q=new T.Vector3()
   for(let j=0;j<=96;j++)for(let k=0;k<=192;k++)b.expandByPoint(q.set(...skinPt(s,k/192,j/96)))
+  endRing(m,256,128,257)
   m.userData.morphBox=b
  }
  // Glazing lofts run from forward sill via windscreen to rear coaming.
