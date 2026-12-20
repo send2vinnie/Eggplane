@@ -412,8 +412,8 @@ if(is(1,2,3,4,5,14,15,27)){
   const shape=eagle?[[.773,0],[1.024,1.249],[1.59,1.249],[1.767,0]]
    :cat?[[.612,0],[1.12,1.236],[1.537,1.236],[1.681,0]]
    :hornet?[[.493,0],[1.182,1.078],[1.706,1.078],[1.595,0]]
-   :phantom?[[.286,.272],[1.39,1.368],[1.807,1.501],[1.731,.179]]
-   :[[.286,.287],[.745,.699],[1.202,1.287],[1.822,1.287],[1.822,1.216],[1.76,1.216],[1.521,.407],[1.572,.067]]
+   :phantom?[[.496,.267],[1.39,1.368],[1.807,1.501],[1.731,.179],[1.39,.163]]
+   :[[.596,.287],[.815,.699],[1.202,1.287],[1.822,1.287],[1.822,1.216],[1.76,1.216],[1.521,.407],[1.572,.067]]
   const finArt=({line,patch,disk,txt,flag},inner=false)=>{
    if(inner&&twin){
     if(cipher)patch(galmBlue,[.892,1.187],[1.653,1.198],[1.663,1.334],[.902,1.391])
@@ -475,6 +475,9 @@ if(is(1,2,3,4,5,14,15,27)){
   box(p,demo?blue:finish,1.542,.516,0,.556,.05,.137)
  }
  if(falcon)nozzle(0,.094,.444)
+ // The Phantom kit carries the stabilators high on a raised spine
+ // between the jet pipes, directly beneath the rudder.
+ if(phantom)hull(p,finish,[[.883,.139,.235,.638],[1.174,.166,.226,.664],[1.518,.164,.171,.682],[1.772,.091,.103,.695],[1.846,.015,.024,.705]])
  if(!twin)fin(1)
  const point=lines[0]
  ball(p,hornet&&!angel?0xd9b991:finish,point[0],point[1],0,hornet?.048:.026,hornet?.059:.026,hornet?.066:.026)
@@ -662,16 +665,25 @@ if(is(1,2,3,4,5,14,15,27)){
    let finlet=group(g,.769,-.487,.357);finlet.rotation.x=-.371
    poly(finlet,demo?red:i===14?blue:finish,[[-.427,.155],[-.231,-.047],[.391,-.473],[.587,-.277],[.23,.213]],.011,true)
   }
-  let stab=part(group(g,0,phantom?.069:falcon?-.079:.039,0),'htail')
-  stab.rotation.x=phantom?.321:.031
-  sheet(stab,[[.822,.284],[1.382,falcon?1.419:1.344],[1.784,falcon?1.392:1.188],[1.68,.307]],.018,false,({line})=>{
+  // Planforms in fuselage coordinates. Start on the aft fairing, then
+  // follow the exhaust sidewall out to the free trailing edge.
+  const plan=eagle?[[.998,.715],[1.528,1.49],[1.852,1.422],[1.923,.989],[1.41,.892]]
+   :cat?[[1.122,.714],[1.615,1.493],[1.961,1.425],[1.928,.949],[1.44,.862]]
+   :hornet?[[.918,.603],[1.519,1.39],[1.807,1.281],[1.782,.806],[1.364,.749]]
+   :phantom?[[1.059,.124],[1.544,1.292],[1.858,1.222],[1.676,.064]]
+   :i===27?[[.934,.325],[1.5,1.463],[1.903,1.404],[1.846,.55],[1.448,.424]]
+   :[[.906,.32],[1.456,1.421],[1.806,1.384],[1.891,1.227],[1.821,.504],[1.391,.429]]
+  const stab=part(group(g,0,phantom?.755:falcon?-.08:cat?-.024:hornet?-.048:.063,0),'htail')
+  stab.rotation.x=phantom?.323:cat?.044:falcon?.035:0
+  sheet(stab,plan,.018,false,({line})=>{
    if(i===14){line(red,.084,[1.211,1.37],[1.917,1.331]);line(blue,.079,[1.211,1.22],[1.917,1.19])}
    if(demo)line(red,.193,[1.19,1.297],[1.858,1.297])
    if(swim)line(white,.161,[1.19,1.297],[1.858,1.297])
    if(phantom&&serial)line(finale?flash:recon?'#686c40':blackP?noir:'#1a4a8d',.188,[1.172,1.272],[1.877,1.038])
    if(cipher)line(galmBlue,.591,[1.026,1.08],[1.841,1.142])
    if(angel)line(yellow,.127,[1.237,1.318],[1.93,1.173])
-   line('#1829367b',.009,[1.487,.547],[1.64,1.297])
+   const hinge=([x,z],[u,v])=>[x*.29+u*.71,z*.29+v*.71]
+   line('#1829367b',.009,hinge(plan[0],phantom?plan.at(-1):plan.at(-2)),hinge(plan[1],plan[2]))
   })
   if(sky){ /* The 999 aircraft is displayed with clean wings. */ }else if(eagle){
    const wx=K('wingX',0)  // the pylon hangs from the wing, which the part fit moved

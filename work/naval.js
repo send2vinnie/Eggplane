@@ -281,7 +281,7 @@ if(is(17,21)){
    for(let k of sides){let seg=box(pipe,0x453e3d,1.677,.165*k,0,.44,.068,.676);seg.rotation.z=-k*.18}
    box(pipe,0x121113,1.781,0,0,.026,.208,.603)
   }
-  let fin=part(group(g,su?1.11:.863,su?.02:.076,su?.99:1.01),'fin')
+  let fin=part(group(g,su?1.14:.897,su?.132:.042,su?.936:.875),'fin')
   fin.rotation.x=su?.052:.379
   const shape=su?[[-.384,0],[.153,1.024],[.338,1.024],[.486,0]]:[[-.531,0],[.051,1.004],[.466,.96],[.561,.021]]
   const finSkin=surface(fin,su?lacquer:edge,shape,.043,0,true)
@@ -311,9 +311,15 @@ if(is(17,21)){
    label(fin,su?'✸':'AF 09 80',.123,.234,.064*sign,.35,su?.292:.072,su?'#f5bc46':'#f2f1e4',sign>0?0:pi).scale.x=s
   }
   }
-  let emp=part(group(g,1.416,su?.025:0,.518),'htail')
-  surface(emp,su?main:edge,[[-.429,0],[.298,1.089],[.621,1.06],[.706,.201],[.415,0]],.031,0)
-  surface(emp,su?lead:main,[[.057,.346],[.338,.897],[.561,.886],[.566,.632],[.421,.51]],.002,.038)
+  // Flanker stabilators pivot beside the round pipes. The Raptor's
+  // leading edge clears the swept trailing edge of the diamond wing.
+  const emp=part(group(g,1.416,su?.072:-.082,su?.862:.684),'htail')
+  const outlineTail=su?[[-.18,0],[.409,.825],[.714,.802],[.756,.212],[.13,.132]]
+   :[[-.261,0],[.133,.71],[.469,1.051],[.73,.499],[.379,.092]]
+  surface(emp,su?main:edge,outlineTail,.031,0)
+  const inlay=su?[[.136,.252],[.442,.717],[.622,.708],[.562,.448],[.353,.318]]
+   :[[.019,.253],[.219,.686],[.446,.913],[.578,.581],[.329,.39]]
+  surface(emp,su?lead:main,inlay,.002,.038)
   const wx=su?.712:.415,wz=su?1.005:1.03
   rod(g,steel,[.313,-.356,.75],[wx,-.948,wz],.048)
   rod(g,edge,[.886,-.418,.749],[.446,-.91,wz],.032)

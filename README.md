@@ -10,6 +10,12 @@ The current geometry starts with the fitted models in commit b950cbb. A second p
 - `work/main.js` applies the corrections around the existing part anchors before the body fit, decal placement and ground alignment. The pilot and seat follow the cockpit adjustment. The Hughes 500 cabin, boom and rotor changes in `work/rotor.js` use the earlier outline overlays. The Vox variants share the Aura hood adjustment.
 - `work/dimensions.csv` compares one assembled representative per measured family. The target is the earlier 3D extent multiplied by the archived kit-to-model ratio. The error is the absolute difference from this target divided by the target. This checks how closely the final assembled meshes follow the fitting inputs. It cannot establish physical accuracy or measure image overlap independently. Some estimated dimensions depend on just one view.
 
+### Jet tail placement
+
+The fighter, naval jet and trainer factories set the tailplane outline, height and angle for each airframe. The Phantom carries its stabilators on the raised spine. The Sabre and MiG-15 mount theirs on the fin. The F-16 and F-2 no longer have the forward tailplane offsets from the first fit.
+
+Run `node work/check-tails.cjs` to check the assembled jet families with separate horizontal stabilizers. Pass codes such as `TH3 TH5 SP350` for individual views. The check uses triangle intersections to verify that each fin meets the body and clears the canopy, and that both stabilizers meet the fuselage or fin and clear the main wings. These tests check attachment and clearance. The photographs provide limited information about the exact mounting angles.
+
 ### Reproduce the checks
 
 Use Chromium at /usr/bin/chromium or set CHROMIUM to its executable path. The following commands use a temporary directory for the previous source. Run from the repository root with dependencies installed.
