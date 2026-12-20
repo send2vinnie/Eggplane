@@ -221,6 +221,32 @@ if(i===2199){
  cyl(engine,blue,.37,0,0,.194,.014,'x')
  ring(engine,lit(0x97faff),.381,0,0,.144,.021)
  ball(engine,lit(0xf4ffff),.393,0,0,.031,.101,.101)
+ // Nested translucent shells give the ion stream depth from every angle.
+ // Vertex alpha fades each layer independently, including in the GLB.
+ function plasma(radius,length,color,alpha,order){
+  const xyz=[],rgba=[],tri=[],steps=40,n=48
+  for(let j=0;j<=steps;j++){
+   const t=j/steps
+   for(let k=0;k<=n;k++){
+    const a=2*pi*k/n,noise=Math.sin(7*a+5*t)+.47*Math.sin(13*a-9*t)+.3*Math.sin(23*a+3*t)
+    const r=radius*(1+.2*Math.sin(8*t)*Math.exp(-3*t))*Math.pow(1-t,.68)*(1+.08*noise*t)
+    xyz.push(.379+length*t*(1+.078*noise),r*Math.cos(a),r*Math.sin(a))
+    rgba.push(...color.toArray(),alpha*Math.pow(1-t,1.22)*(.87+.13*noise))
+    const b=j*(n+1)+k
+    if(j&&k)tri.push(b-n-2,b-n-1,b,b-n-2,b,b-1)
+   }
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(rgba,4))
+  g.setIndex(tri);g.computeVertexNormals()
+  const m=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide})
+  mesh(engine,g,m,0,0,0).renderOrder=order
+ }
+ plasma(.324,1.21,new T.Color(0x175cff),.29,1)
+ plasma(.251,1.08,new T.Color(0x008aff),.68,2)
+ plasma(.187,.89,new T.Color(0x29deff),.85,3)
+ plasma(.129,.702,new T.Color(0xe4ffff),1,4)
  // Give the forecastle a rising sheer ahead of the first barbette.
  // Deform in ship space so the lip, hawse holes, lining and shell stay joined.
  p.updateMatrixWorld(true)
