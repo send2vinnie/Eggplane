@@ -366,8 +366,12 @@ if(i===2199){
    // Ease the extension into the middle hull. Move the complete bore
    // as a unit and let the lower bulb trail the forward rim.
    const reach=step(-v.x,.83,1.84)
-   v.x-=.32*reach*(.66+.34*step(v.y,-.91,-.32))
-   v.y+=lift
+   // Carry the carved rim and recessed deck forward together. The
+   // round gun lip finishes below .495, clear of this second sweep.
+   const fore=step(-v.x,1.24,1.91)
+   const upper=fore*Math.sin(pi/2*T.MathUtils.clamp((v.y-.495)/.166,0,1))
+   v.x-=.32*reach*(.66+.34*step(v.y,-.91,-.32))+.237*upper
+   v.y+=lift+.097*fore*step(v.y,.51,.726)
    v.applyMatrix4(inv)
    a.setXYZ(j,v.x,v.y,v.z)
    moved=true
