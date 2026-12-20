@@ -241,7 +241,7 @@ if(i===3501||i===3502){
   for(const fraction of [.105,.824]){
    loop(side,ink,Array.from({length:20},(_,j)=>surface(T.MathUtils.lerp(shoulder,tip-.04,j/19),fraction,true)),.004)
   }
-  if(d)ball(side,skin,.707,-.175,2.086,.42,.043,.054).rotation.z=.2
+  if(d)ball(side,skin,.707,level,tip,.42,.043,.054)
   // Segmented control surfaces and navigation lights.
   if(!d){
    ball(side,new T.MeshBasicMaterial({color:s===1?0xff5130:0x4affb7}),.697,.036,1.953,.041,.014,.025)
