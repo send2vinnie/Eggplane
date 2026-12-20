@@ -9,7 +9,7 @@ function fitModel(){
  const c=new T.PerspectiveCamera(17,1,.1,100)
  const [y,p]=aircraft().view
  c.position.set(0,17*Math.sin(p),17*Math.cos(p));c.lookAt(0,0,0);c.updateMatrixWorld()
- model.rotation.y=y;model.updateMatrixWorld(true)
+ model.rotation.x=0;model.rotation.y=y;model.updateMatrixWorld(true)
  const v=new T.Vector3()
  let l=1e4,r=-1e4,b=1e4,t=-1e4
  model.traverse(m=>{
@@ -33,7 +33,7 @@ function draw(){
  plaque.visible=hall.visible=roof.visible=!inspecting;sun.castShadow=!inspecting
  scene.background=inspecting?null:backdrop;scene.fog=inspecting?null:haze
  camera.clearViewOffset();camera.aspect=w/h
- model.rotation.y=yaw
+ model.rotation.set(inspecting?0:aircraft().bank||0,yaw,0,"YXZ")
  if(inspecting){
   let span=Math.max(fit.w/camera.aspect,fit.h)/.91
   const look=new T.Vector3()

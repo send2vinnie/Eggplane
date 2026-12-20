@@ -6,7 +6,9 @@ window.refresh=m=>{
  const model=compact(plane(m.i,m.ed))
  const bounds=new T.Box3().setFromObject(model,true)
  if(!Number.isFinite(bounds.max.y+bounds.max.z+bounds.max.x+bounds.min.y))throw Error('Bad geometry')
+ model.rotation.set(m.bank||0,0,0,"YXZ")
  const whole=capture(m.i,...m.view,m.ed?650:840,m.ed?416:536,.91,null,m.ed,model)
+ model.rotation.x=0
  const side=m.side?capture(m.i,0,0,880,560,.91,null,m.ed,model):null
  const focus=detail(m,model)
  return [whole,focus,bounds.min.y,side]
