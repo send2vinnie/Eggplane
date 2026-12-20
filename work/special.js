@@ -3,7 +3,6 @@ if(is(6,18,26)){
   const graphite=mat(0x121319,.16,.46), seam=mat(0x535966,.36,.5), ink=mat(0x090a0d,.09,.46)
   const ti=mat(0x9198a1,.78,.31), alu=mat(0xb1b6c4,.62,.354)
   const glazing=new T.MeshPhysicalMaterial({color:0x3b4249,transparent:true,opacity:.54,metalness:.28,roughness:.17,clearcoat:1,depthWrite:false})
-  if(i===18){glazing.color.set(0x1b1e25);glazing.opacity=.76}
   const mix=(a,b,t)=>a+(b-a)*t
   const path=(o,c,fn,n,r)=>loop(o,c,Array.from({length:n+1},(_,j)=>fn(j/n)),r)
   function patch(o,c,fn,nu=24,nv=12){
@@ -22,12 +21,13 @@ if(is(6,18,26)){
     // beds on the skin under it, like a kit decal; with no direction it is printed on a frame bar it already wraps
     return dir?onto(d,dir,'skin',-.0015,.06):(d.userData.flex=1,d)
   }
-  function pod(o,m,rows){
+  function pod(o,m,rows,shape){
     // rows are height, foremost and aftmost stations, and semi-width
     const cur=new T.CatmullRomCurve3(rows.map(([y,x0,x1,rz])=>new T.Vector3(x0,x1,rz)),false,'catmullrom')
     function point(a,t,d=0){
       const r=t*(rows.length-1), k=Math.min(rows.length-2,Math.floor(r)),v=cur.getPoint(t)
-      return [(v.x+v.y)/2-((v.y-v.x)/2+d)*Math.cos(a),mix(rows[k][0],rows[k+1][0],r-k),(v.z+d)*Math.sin(a)]
+      const xyz=[(v.x+v.y)/2-((v.y-v.x)/2+d)*Math.cos(a),mix(rows[k][0],rows[k+1][0],r-k),(v.z+d)*Math.sin(a)]
+      return shape?shape(xyz):xyz
     }
     patch(o,m,(u,v)=>point(u*pi*2,v),72,48)
     return point
@@ -58,48 +58,51 @@ if(is(6,18,26)){
     {
     const p=airframe
     const skin=mat(0x191a22,.18,.51), chine=mat(0x24252e,.16,.49)
-    // Rows next to the chine (y=-.154 and .045) pull in with the 'sharp' knob, so the chine reads as a knife edge.
-    const fusRows=[[-1.075,-.11,-.105,.002],[-1.01,-.48,.29,.35],[-.84,-.79,.67,.61],[-.58,-1.015,.91,.78],[-.35,-1.2,1.19,.91],[-.154,-1.65,1.48,1.025],[-.08,-1.95,1.86,1.089],[.045,-1.64,1.54,1.005],[.25,-1.42,1.03,.865],[.52,-1.21,.54,.723],[.69,-1.106,.287,.653],[.793,-1.04,.128,.59],[.825,-.97,.04,.52],[.83,-.5,-.49,.002]],sharp=K('sharp',0)
-    for(const j of [5,7]){const r=fusRows[j];r[1]*=1-.08*sharp;r[2]*=1-.08*sharp;r[3]*=1-.1*sharp}
-    let fus=pod(p,skin,fusRows)
+    // A single continuous profile from the belly through the windscreen.
+    // Pinch the forward sections laterally as they converge on the chine.
+    const fusRows=[[-1.075,-.11,-.105,.002],[-1.01,-.48,.29,.35],[-.84,-.79,.67,.61],[-.58,-1.015,.91,.78],[-.35,-1.2,1.19,.91],[-.16,-1.58,1.48,1.025],[-.096,-2.073,1.86,1.089],[-.006,-1.79,1.54,1.035],[.086,-1.626,1.21,.984],[.19,-1.52,.96,.928],[.303,-1.443,.773,.866],[.416,-1.366,.61,.805],[.53,-1.29,.475,.749],[.644,-1.216,.36,.692]]
+    const pinch=([x,y,z])=>[x,y,z*(1-.64*Math.pow(Math.max(0,-x-.95),2))]
+    const fus=pod(p,skin,fusRows,pinch)
     PART='canopy'
-    // The kit cockpit is a cone that grows out of the body: blend the old dome toward a straight-sided cone
-    // with its apex where the part fit puts it.
-    const domeRows=[[.697,-1.108,.291,.657],[.82,-1.05,.18,.573],[1.075,-.915,.082,.484],[1.288,-.81,-.009,.367],[1.382,-.75,-.09,.30],[1.425,-.63,-.205,.224],[1.465,-.44,-.437,.001]]
-    {const dh=K('domeH',1);domeRows.forEach(r=>{r[0]=.697+(r[0]-.697)*dh})}
-    const cone=K('cone',0),ay=K('apexY',1.465),axp=K('apexX',-.4385),b0=domeRows[0]
-    const coneRows=domeRows.map(([y])=>{const t=(y-b0[0])/(domeRows.at(-1)[0]-b0[0]),yy=b0[0]+t*(ay-b0[0]);return [yy,mix(b0[1],axp,t),mix(b0[2],axp,t),mix(b0[3],.001,t)]})
-    let top=pod(p,glazing,domeRows.map((r,j)=>r.map((v,k)=>mix(v,coneRows[j][k],cone))))
-    const capV=K('capV',.622),apexShift=[mix(-.4385,axp,cone)+.4385,mix(.697+(1.465-.697)*K('domeH',1),ay,cone)-1.465]
-    // Framing wraps the windscreen, with a sloping aft bulkhead.
-    patch(p,skin,(u,v)=>top(mix(2.21,2*pi-2.21,u),v,.007))
-    patch(p,skin,(u,v)=>top(2*pi*u,capV+(1-capV)*v,.009),48)
-    path(p,graphite,u=>top(u*2*pi,.048,.008),48,.027)
-    path(p,graphite,u=>top(u*2*pi,capV+.015,.005),48,.017)
-    PART=''
+    const roof=[fusRows.at(-1),[.758,-1.141,.254,.636],[.872,-1.069,.156,.581],[.986,-.999,.061,.523],[1.1,-.93,-.026,.46],[1.214,-.86,-.109,.387],[1.315,-.773,-.192,.302],[1.39,-.66,-.292,.197],[1.425,-.475,-.474,.001]]
+    glazing.color.set(0x414552);glazing.opacity=.64;glazing.roughness=.29
+    const top=pod(p,glazing,roof,pinch)
+    const sill=a=>.014+.198*(1-Math.cos(a))
+    const edge=t=>2.01-.44*t
+    const cap=.697
+    patch(p,skin,(u,v)=>top(2*pi*u,sill(2*pi*u)*v,.004),96)
+    patch(p,skin,(u,v)=>top(mix(edge(v),2*pi-edge(v),u),cap*v,.006),64)
+    patch(p,skin,(u,v)=>top(2*pi*u,cap+(1-cap)*v,.005),96,32)
+    path(p,graphite,u=>top(u*2*pi,cap,.006),72,.009)
     for(let s of sides){
-      for(let a of [1.025,2.22])path(p,ink,v=>top(s*(a-.538*v),.641*v,.013),15,.026)
+      path(p,graphite,t=>top(s*1.85*t,sill(1.85*t),.006),42,.011)
+      for(const [a,b] of [[1.158,.372],[1.79,edge(1)]]){
+        path(p,graphite,t=>top(s*mix(a,b,t),mix(sill(a),cap,t),.009),32,.023)
+      }
       // warning triangle on the black frame just behind the side window, as on the kit
-      decal(p,(u,v)=>top(s*(2.26+.4*(s===1?u:1-u)),.158+.172*v,.01),c=>{
+      decal(p,(u,v)=>top(s*(1.902+.43*(s===1?u:1-u)),.293+.213*v,.014),c=>{
         for(let k of [0,1]){c.fillStyle=k?'#e52b20':'#fafafa';c.beginPath();c.moveTo(255,253-k*45);c.lineTo(30+k*57,13+k*25);c.lineTo(480-k*57,13+k*25);c.closePath();c.fill()}
       })
     }
-    cyl(p,graphite,-.57+apexShift[0],1.479+apexShift[1],0,.044,.122);cyl(p,ti,-.57+apexShift[0],1.54+apexShift[1],0,.029,.005)
-    bucket(p,-.209,1,0,1.12);ball(p,graphite,-.856,.86,0,.173,.128,.297)
-    ball(p,ink,-.4,.824,0,.51,.056,.443)
-    // Thin chine extends forward of the radome. All panel breaks are recessed in tone.
-    part(poly(p,chine,[[-2.24,0],[-2.13,-.15],[-1.64,-.53],[-.96,-.905],[-.36,-1.206],[.113,-1.54],[.855,-1.81],[1.87,-1.66],[1.99,0],[1.87,1.66],[.855,1.81],[.113,1.54],[-.36,1.206],[-.96,.905],[-1.64,.53],[-2.13,.15]],.037),'wing').position.y=-.126
+    cyl(p,graphite,-.674,1.421,0,.038,.134);cyl(p,ti,-.674,1.489,0,.03,.005)
+    PART=''
+    bucket(p,-.327,.887,0,.827);ball(p,graphite,-.856,.724,0,.159,.091,.297)
+    // Close the open loft below the glazing so decals on the far side cannot show through.
+    patch(p,ink,(u,v)=>{const [x,y,z]=top(-2*pi*u,0);return [mix(-.428,x,v),y,z*v]},96,3)
+    ball(p,ink,-.49,.681,0,.52,.036,.444)
+    // The wing terminates inside the nose loft. All panel breaks are recessed in tone.
+    part(poly(p,chine,[[-1.33,0],[-.96,-.833],[-.36,-1.206],[.113,-1.54],[.855,-1.81],[1.87,-1.66],[1.99,0],[1.87,1.66],[.855,1.81],[.113,1.54],[-.36,1.206],[-.96,.833]],.037),'wing').position.y=-.126
     for(let s of sides){
-      path(p,seam,v=>fus(s*(.67-.13*v),.46+v*.265,.0025),12,.005)
+      path(p,seam,v=>fus(s*(.94-.62*v),.465+v*.53,.0025),12,.005)
       decal(p,(u,v)=>{
-        let h=.546+.111*v,x=mix(-1.093,.353,s>0?u:1-u)
+        let h=.697+.152*v,x=mix(-1.093,.353,s>0?u:1-u)
         let x0=fus(0,h)[0],x1=fus(pi,h)[0],a=Math.acos((x1+x0-2*x)/(x1-x0))
         return fus(s*a,h,.012)
       },(c,w,h)=>{
         c.scale(w/1152,h/192);starAndBars(c,s===1?999:141,93,67,true)
-        c.font='bold 129px Arial';c.fillStyle='#f5f4ef';c.fillText('U.S. AIR FORCE',s===1?0:301,147,831)
+        c.font='bold 141px Arial';c.fillStyle='#f5f4ef';c.fillText('U.S. AIR FORCE',s===1?0:301,147,831)
       },1152,192)
-      decal(p,(u,v)=>fus(s*(1.285+(s>0?u:1-u)*.315),.675+.049*v,.008),(c,w,h)=>{
+      decal(p,(u,v)=>fus(s*(1.19+(s>0?u:1-u)*.315),.911+.053*v,.008),(c,w,h)=>{
         c.fillStyle='#ecbc19';c.fillRect(14,21,469,207);c.fillStyle='black';c.font='bold 165px Arial';c.fillText('RESCUE',27,184,440)
       })
       let g=group(p,.791,-.181,s*1.436)
