@@ -56,7 +56,9 @@ if(i===2199){
    // The rim curves around the nose in plan, with a scallop on the centreline.
    const r=Math.abs(z)/beam
    const bow=1-step(x,-1.79,-1.33)
-   const px=x-bow*(.121-.141*r*r)
+   // Follow the sweep below the shoulder and turn into a rounded stem.
+   const face=x-bow*(.138-.084*Math.min(1,r*r))
+   const px=mix(pos.getX(id),face,step(k,44,54))
    // Roll the sides into one rounded stem. Cut the centre fairlead
    // down into that rim, with a short return to the recessed deck.
    const cap=1-step(x,-1.812,-1.763)
@@ -83,6 +85,21 @@ if(i===2199){
   const mapped=u<base?u*edgeV/base:edgeV+(u-base)*(.5-edgeV)/(.5-base)
   uv.setY(j,v<.5?mapped:1-mapped)
   if(j%129===128)wrapFrame(x,q,j-128)
+ }
+ // Fair the bow across and along the frames. Pin the cannon aperture,
+ // fairleads and deck edge, so all their mating vertices stay coincident.
+ const smooth=pos.array.slice()
+ for(let pass=0;pass<20;pass++){
+  smooth.set(pos.array)
+  for(let row=1;row<79;row++)for(let j=10;j<=118;j++){
+   const id=row*129+j,k=Math.min(j,128-j)
+   const weight=.78*step(k,10,25)*(1-step(k,49,54))*(1-step(row,36,79))
+   for(let c=3*id;c<3*id+3;c++){
+    const along=smooth[c-387]+smooth[c+387]
+    const across=smooth[c-3]+smooth[c+3]
+    pos.array[c]=mix(smooth[c],.34*along+.16*across,weight)
+   }
+  }
  }
  geo.computeVertexNormals()
  const mouth=(a,t)=>[-1.9-.114*Math.cos(a)+t*(.238+.114*Math.cos(a)),.078+(.394-.083*t)*Math.cos(a),(.454-.133*t)*Math.sin(a)]
@@ -244,10 +261,10 @@ if(i===2199){
   },256,256)
   const ag=new T.PlaneGeometry(1,1,24,24),ap=ag.attributes.position
   for(let j=0;j<ap.count;j++){
-   const x=-1.351+.32*ap.getX(j),y=.166+.367*ap.getY(j),{h,w,cy}=hullAt(rows,x),t=(y-cy)/h
+   const x=-1.351+.234*ap.getX(j),y=.166+.367*ap.getY(j),{h,w,cy}=hullAt(rows,x),t=(y-cy)/h
    ap.setXYZ(j,sweep(x,t),y,s*(w*Math.sqrt(1-t*t)+.007))
   }
-  ag.computeVertexNormals();mesh(p,ag,anchor,0,0,0)
+  ag.computeVertexNormals();forecastle.push(mesh(p,ag,anchor,0,0,0))
  }
  const engine=group(p,1.59,-.077,0)
  cyl(engine,dark,.039,0,0,.458,.198,'x')
@@ -343,10 +360,13 @@ if(i===2199){
   let moved=false
   for(let j=0;j<a.count;j++){
    v.fromBufferAttribute(a,j).applyMatrix4(local)
-   if(v.x>=-1.34)continue
-   const run=(-v.x-1.34)/.84
+   if(v.x>=-.83)continue
+   const run=Math.max(0,(-v.x-1.34)/.84)
    const lift=.285*run*run*T.MathUtils.smoothstep(v.y,-.45,.46)
-   if(!lift)continue
+   // Ease the extension into the middle hull. Move the complete bore
+   // as a unit and let the lower bulb trail the forward rim.
+   const reach=step(-v.x,.83,1.84)
+   v.x-=.32*reach*(.66+.34*step(v.y,-.91,-.32))
    v.y+=lift
    v.applyMatrix4(inv)
    a.setXYZ(j,v.x,v.y,v.z)
