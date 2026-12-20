@@ -67,3 +67,4 @@ article em,.two{top:4px;left:4px;font-size:9px}.two{left:auto;right:5px}
 #hint{bottom:calc(3% + 104px)}
 }
 @media(max-height:670px) and (min-width:701px){main{top:19%}h1{font-size:clamp(38px,4.7vw,62px);margin:20px 0 10px}main p{margin-bottom:10px}#hint{display:none}#switch:not(:empty){margin-bottom:7px}}
+@media(max-width:700px){main.guest h1{font-size:7.35vw}}

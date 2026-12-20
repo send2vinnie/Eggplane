@@ -16,6 +16,10 @@ function change(i,version=0){
  if(model)dispose(model)
  model=compact(plane(v.i,v.ed))
  model.traverse(m=>{if(m.material){m.material.fog=false;m.castShadow=!m.material.transparent;m.receiveShadow=!m.material.transparent}})
+ $('main').classList.toggle('guest',!!r.guest)
+ $('main label').textContent=r.guest?'Guest design · 特別展示':'Hasegawa · たまごひこーき'
+ $('#info').lastChild.textContent=r.guest?'Compare design':'Compare kit'
+ if(r.guest||location.hash==='#yamato')history.replaceState(null,'',location.pathname+location.search+(r.guest?'#yamato':''))
  $('main small').textContent=codeLabel(r)
  $('h1').innerHTML=r.name+(r.members.length>1&&r.members[0].i!==r.members[1].i?' + <br>':' <br>')+r.sub.replace(' ',' <br>')
  $('main p').textContent=r.title

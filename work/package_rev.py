@@ -6,7 +6,7 @@ out=Path('output')
 catalog=json.loads(subprocess.check_output(['node','-e','console.log(JSON.stringify(require("./work/records.cjs")))']))
 records=catalog['records']
 files={'package.json','package-lock.json','part-comparison.html'}
-files.update('work/'+name for name in '''main.js refinement.js dimensions.cjs dimensions.csv fit-parts.py kit_measurements.py check-fit.cjs check-tails.cjs score-fit.py refresh.cjs shared.js fighters.js props.js rotor.js jets.js special.js naval.js boeing.js scifi.js vox.js hall.js controls.js inspect.js index inspect.css observations.txt views.json release-data.txt legacy.tsv records.cjs bundle.cjs engine.cjs report.cjs look.cjs studio.js detail.js detail.cjs capture.cjs verify.cjs extended.cjs reportcheck.cjs package_rev.py'''.split())
+files.update('work/'+name for name in '''main.js yamato.js export-yamato.cjs yamato-ref.webp yamato-views.webp yamato.webp exhibits.cjs refinement.js dimensions.cjs dimensions.csv fit-parts.py kit_measurements.py check-fit.cjs check-tails.cjs score-fit.py refresh.cjs shared.js fighters.js props.js rotor.js jets.js special.js naval.js boeing.js scifi.js vox.js hall.js controls.js inspect.js index inspect.css observations.txt views.json release-data.txt legacy.tsv records.cjs bundle.cjs engine.cjs report.cjs look.cjs studio.js detail.js detail.cjs capture.cjs verify.cjs extended.cjs reportcheck.cjs package_rev.py'''.split())
 for r in records:
  for m in r['members']:
   files.add('work/'+m['thumb'])
