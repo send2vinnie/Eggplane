@@ -46,7 +46,7 @@ function draw(){
   camera.fov=2*Math.atan(span*.5)*180/pi
   camera.setViewOffset(w,h,cockpit?0:h*fit.x/span,cockpit?0:-h*fit.y/span,w,h)
  }else{
-  const stack=aircraft().i===60507,sz=current().guest?(mob?1.25:1.39):stack?2.02:[6,24,25,26,60503,60504,65825].includes(aircraft().i)?1.16:1,dist=10.5/Math.max(1,zoom)
+  const stack=aircraft().i===60507,sz=stack?2.02:[6,24,25,26,60503,60504,65825].includes(aircraft().i)?1.16:1,dist=10.5/Math.max(1,zoom)
   camera.position.set(0,dist*Math.sin(pitch)+(stack?2.05:0),dist*Math.cos(pitch));camera.lookAt(0,stack?2.05:0,0)
   camera.fov=2*Math.atan(.311*sz*Math.max(1,(stack?5.52:mob?9.9:13.2)/camera.aspect/10.5)/Math.min(1,zoom))*180/pi
   camera.setViewOffset(w,h,mob?0:-w*.105,mob?-h*.022:h*.034,w,h)
@@ -60,10 +60,11 @@ function frame(t){
  if(dirty){draw();dirty=false}
  requestAnimationFrame(frame)
 }
+const drawings=new Map()
 function toggleFocus(show){
  cockpit=show;zoom=1;[yaw,pitch]=aircraft().view
  const image=$('#photo')
- const [x,y,m]=show===2?[.355,.207,3.6]:aircraft().crop
+ const [x,y,m]=drawings.has(current().code)?[.5,.5,1]:show===2?[.355,.207,3.6]:aircraft().crop
  if(image){
   const w=image.parentNode.clientWidth,h=image.parentNode.clientHeight
   const z=Math.min(w/image.naturalWidth,h/image.naturalHeight)
@@ -100,7 +101,41 @@ function inspect(i,detail=false,version=i===idx?member:0){
  const img=$('#photo')
  img.onload=()=>{if(inspecting&&img===$('#photo'))toggleFocus(cockpit)}
  img.onclick=()=>toggleFocus(!cockpit)
- img.src=assets[v.ref]
+ if(r.guest){
+  const caption=img.closest('figure').querySelector('figcaption')
+  const original=caption.textContent
+  const input=document.createElement('input')
+  input.type='file';input.accept='image/png,image/jpeg,image/webp';input.hidden=true
+  const choose=document.createElement('button'),resetImage=document.createElement('button')
+  choose.textContent='Compare local drawing'
+  resetImage.textContent='Restore'
+  const update=()=>{
+   const custom=drawings.get(r.code)
+   img.src=custom||assets[v.ref]
+   img.alt=custom?'Local drawing of '+name:r.kind+' of '+name
+   caption.textContent=custom?'Local drawing · '+name:original
+   resetImage.hidden=!custom
+   caption.append(choose,resetImage,input)
+  }
+  choose.onclick=()=>input.click()
+  resetImage.onclick=()=>{
+   URL.revokeObjectURL(drawings.get(r.code))
+   drawings.delete(r.code);update()
+  }
+  input.onchange=async()=>{
+   const file=input.files[0]
+   if(!file)return
+   input.value=''
+   const url=URL.createObjectURL(file),probe=new Image()
+   probe.src=url
+   try{await probe.decode()}catch{
+    URL.revokeObjectURL(url);choose.textContent='Invalid image · Try again';return
+   }
+   if(drawings.has(r.code))URL.revokeObjectURL(drawings.get(r.code))
+   drawings.set(r.code,url);choose.textContent='Compare local drawing';update()
+  }
+  update()
+ }else img.src=assets[v.ref]
  toggleFocus(detail)
 }
 function leave(){

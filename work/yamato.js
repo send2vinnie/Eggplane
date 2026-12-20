@@ -3,7 +3,7 @@ if(i===2199){
  const steel=mat(0x788698,.41,.43),edge=mat(0x909daf,.52,.38),dark=mat(0x30394b,.48,.48),iron=mat(0x171e2c,.43,.5),black=mat(0x080c16,.18,.55),red=mat(0xb23f33,.26,.4),brass=mat(0xbf9862,.57,.4)
  const lit=c=>new T.MeshBasicMaterial({color:c}),green=lit(0xffe596),blue=lit(0x32beff)
  const ring=(g,m,x,y,z,r,d)=>{const a=mesh(g,new T.TorusGeometry(r,d,10,72),m,x,y,z);a.rotation.y=pi/2;return a}
- const rows=[[-1.9,.263,.284,.146],[-1.78,.435,.471,.096],[-1.56,.686,.677,-.049],[-1.18,.921,.976,-.172],[-.56,1.05,1.112,-.184],[.06,1.075,1.154,-.177],[.66,1.008,1.062,-.158],[1.17,.817,.856,-.129],[1.49,.578,.592,-.099],[1.617,.41,.423,-.077]]
+ const rows=[[-1.9,.394,.454,.078],[-1.78,.508,.559,.041],[-1.56,.686,.677,-.049],[-1.18,.921,.976,-.172],[-.56,1.05,1.112,-.184],[.06,1.075,1.154,-.177],[.66,1.008,1.062,-.158],[1.17,.817,.856,-.129],[1.49,.578,.592,-.099],[1.617,.41,.423,-.077]]
  const plating=mat(0xffffff,.29,.5)
  plating.map=paint((c,w,h)=>{
   let seed=2199
@@ -26,7 +26,7 @@ if(i===2199){
  const shell=hull(p,plating,rows,128,46,'aft'),geo=shell.geometry,pos=geo.attributes.position
  // The chin curls back under the gun, then sweeps forward again to form
  // the red bulb. Keep it in the same skin, with no intersecting ellipsoids.
- const keel=new T.CatmullRomCurve3([[-1.786,-.117],[-1.643,-.305],[-1.774,-.502],[-1.851,-.682],[-1.785,-.879],[-1.471,-1.043],[-1.01,-1.145],[-.56,-1.234]].map(([x,y])=>new T.Vector3(x,y,0)))
+ const keel=new T.CatmullRomCurve3([[-1.786,-.316],[-1.715,-.415],[-1.788,-.527],[-1.851,-.682],[-1.785,-.879],[-1.471,-1.043],[-1.01,-1.145],[-.56,-1.234]].map(([x,y])=>new T.Vector3(x,y,0)))
  const uv=geo.attributes.uv
  for(let j=0;j<pos.count;j++){
   const x=pos.getX(j),t=-Math.cos(2*pi*(j%129)/128)
@@ -43,19 +43,19 @@ if(i===2199){
   uv.setY(j,v<.5?mapped:1-mapped)
  }
  geo.computeVertexNormals()
- const mouth=(a,t)=>[-1.9-.114*Math.cos(a)+t*(.085+.114*Math.cos(a)),.146+(.263-.092*t)*Math.cos(a),(.284-.113*t)*Math.sin(a)]
+ const mouth=(a,t)=>[-1.9-.114*Math.cos(a)+t*(.238+.114*Math.cos(a)),.078+(.394-.083*t)*Math.cos(a),(.454-.133*t)*Math.sin(a)]
  const wall=[],ix=[]
  for(let j=0;j<=128;j++){
   for(let t of [0,1])wall.push(...mouth(j*pi/64,t))
   let k=j*2;if(j)ix.push(k-2,k-1,k,k,k-1,k+1)
  }
  const inner=new T.BufferGeometry();inner.setAttribute('position',new T.Float32BufferAttribute(wall,3));inner.setIndex(ix);inner.computeVertexNormals()
- iron.side=T.DoubleSide;mesh(p,inner,iron,0,0,0)
- cyl(p,blue,-1.811,.146,0,.18,.024,'x')
- ball(p,lit(0xddffff),-1.833,.146,0,.05,.134,.134)
+ const liner=mat(0x233b52,.48,.42);liner.side=T.DoubleSide;mesh(p,inner,liner,0,0,0)
+ cyl(p,blue,-1.652,.078,0,.324,.024,'x')
+ ball(p,lit(0xddffff),-1.672,.078,0,.045,.245,.245)
  for(let j=0;j<32;j++)rod(p,dark,mouth(j*pi/16,0),mouth(j*pi/16,1),.009)
- loop(p,edge,Array.from({length:97},(_,j)=>mouth(j*pi/48,0)),.016)
- ring(p,lit(0x69edff),-1.831,.146,0,.15,.016)
+ for(const [depth,color,radius] of [[0,edge,.021],[.15,dark,.012],[.83,blue,.009]])loop(p,color,Array.from({length:129},(_,j)=>mouth(j*pi/64,depth)),radius)
+ ring(p,lit(0x69edff),-1.68,.078,0,.268,.018)
  // Raised bow with a circular fairlead.
  const prow=group(p,-2.031,.627,0)
  const lip=new T.Shape()
