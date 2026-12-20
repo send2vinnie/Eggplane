@@ -16,7 +16,7 @@ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/ch
 try{
  const page=await b.newPage()
  await page.setContent('<body></body>');await page.addScriptTag({content:code})
- for(const r of require('./records.cjs').records)for(const m of r.members){
+ for(const r of require('./exhibits.cjs').records)for(const m of r.members){
  const id=m.ed||r.code
  if(process.argv.length>2&&!process.argv.slice(2).includes(id))continue
  const [whole,focus,y]=await page.evaluate(a=>window.refresh(a),m)
