@@ -104,7 +104,7 @@ if(is(23,24,25)){
  if(i==23){
    const pod=group(p,-.43,-.09,0)
    PART='canopy'
-   cabin(pod,[1.267,.854,.83],tan,(c,path)=>{
+   cabin(pod,[medical?1.229:1.267,medical?.879:.864,field?.803:.83],tan,(c,path)=>{
      for(let s of sides){
        c.save();c.scale(s,1)
        if(medical){
@@ -140,7 +140,7 @@ if(is(23,24,25)){
    box(pod,gunmetal,-.78,-.351,0,.2,.073,.62)
    onto(ball(pod,0x303030,-.779,-.067,0,.142,.19,.46),[0,-1,0],'stretch',.015,.2)
    // Tapered boom with wrapped banding and the army title.
-   const tilt=K('tilt',.113),rb=K('boomR',1),boom=group(p,.28,.21,0);boom.rotation.z=tilt
+   const tilt=K('tilt',.113),rb=K('boomR',1)*(medical?.89:field?.91:.946),boom=group(p,.28,.21,0);boom.rotation.z=tilt
    cyl(boom,olive,.88,0,0,.273*rb,2.28,'x',.091*rb)
    for(let [x,len,col] of (medical?[[1.839,.28,0xb61320]]:field?[[1.506,.224,0xed4916]]:[[.72,.31,tan],[1.13,.22,tan],[1.51,.25,verm],[1.816,.356,tan]])){
      const r=(.255-.079*x)*rb
@@ -191,7 +191,7 @@ if(is(23,24,25)){
    }
    cyl(p,tan,-.206,.794,0,.125,.233)
    cyl(p,steel,-.206,.969,0,.063,.221)
-   mainHub(p,-.206,1.065,5,1.801,K('rot',.54))
+   mainHub(p,-.206,1.065,5,field?1.728:1.801,K('rot',.54))
    if(medical)return p
    cyl(p,tan,-.206,1.173,0,.17,.185)
    let cap=group(p,-.206,1.326,0);cap.scale.setScalar(K('cap',1))
@@ -226,7 +226,7 @@ if(is(23,24,25)){
    const mast=group(p,.37,-.101,0)
    cyl(mast,pearl,0,.692,0,.047,1.939)
    cyl(mast,steel,0,1.58,0,.032,.34)
-   mainHub(mast,0,1.715,3,1.915,K('rot',.113))
+   mainHub(mast,0,1.715,3,police?1.812:1.875,K('rot',.113))
    const boom=group(p,.473,.04,0);boom.rotation.z=K('tilt',.091)
    cyl(boom,police?ink:pearl,.837,0,0,.113,1.9,'x',.051)
    if(!police)cyl(boom,orange,1.04,0,0,.079,.238,'x')

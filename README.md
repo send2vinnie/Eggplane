@@ -2,6 +2,29 @@
 
 This independent 3D study catalogs 80 Hasegawa Egg Plane product numbers with 91 aircraft views. Eleven twin packs have two selectable aircraft. The carrier with Discovery aboard is one assembled display. The searchable history includes 73 additional catalog entries linked to related aircraft. They have no separate models here. Retailer assortments, third-party bundles and stand-alone figures are excluded.
 
+## Geometry refinement
+
+The current geometry starts with the fitted models in commit b950cbb. A second pass uses the residual part sizes and offsets in the archived `part-comparison.html`. Both that report and `silhouette-gaps.html` describe earlier fits. Their overlap scores predate this pass.
+
+- `work/fit-parts.py` reads the existing alignment study and writes the corrections in `work/refinement.js`. Small adjustments to position and proportions are weighted by view count and prior overlap, with caps on movements and scale. The fit preserves the custom jet cockpit profiles and avoids estimating wing thickness from foreshortened photos.
+- `work/main.js` applies the corrections around the existing part anchors before the body fit, decal placement and ground alignment. The pilot and seat follow the cockpit adjustment. The Hughes 500 cabin, boom and rotor changes in `work/rotor.js` use the earlier outline overlays. The Vox variants share the Aura hood adjustment.
+- `work/dimensions.csv` compares one assembled representative per measured family. The target is the earlier 3D extent multiplied by the archived kit-to-model ratio. The error is the absolute difference from this target divided by the target. This checks how closely the final assembled meshes follow the fitting inputs. It cannot establish physical accuracy or measure image overlap independently. Some estimated dimensions depend on just one view.
+
+### Reproduce the checks
+
+Use Chromium at /usr/bin/chromium or set CHROMIUM to its executable path. The following commands use a temporary directory for the previous source. Run from the repository root with dependencies installed.
+
+    baseline=$(mktemp -d)
+    git archive b950cbb work | tar -x -C "$baseline"
+    python3 work/fit-parts.py
+    node work/check-fit.cjs "$baseline/work" > "$baseline/meshes.jsonl"
+    python3 work/score-fit.py < "$baseline/meshes.jsonl" > work/dimensions.csv
+    node work/refresh.cjs
+    node work/bundle.cjs
+    EGG_BASELINE="$baseline/work" node work/report.cjs
+
+Pass edition codes to refresh.cjs to render a subset, for example `node work/refresh.cjs TH1 SP351`. The optional EGG_BASELINE directory supplies the previous renders for all 91 comparisons. Without it, the default report retains the original early TH images. The comparison page includes a measurements table for each family with available data.
+
 ## Built pages
 
 docs/index.html is the built pavilion and docs/comparison.html is the kit comparison report. Each is a single self-contained file, so either can be opened directly in a browser, and GitHub Pages can serve the repository's docs folder as a website. Rebuilding (below) writes fresh copies to output/, which is not tracked; copy them into docs/ to publish an update.

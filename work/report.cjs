@@ -1,6 +1,8 @@
 const fs=require('fs'),path=require('path')
 const {records,legacy}=require('./records.cjs')
-const file=f=>path.join(__dirname,f)
+const dimensions=require('./dimensions.cjs')
+const previous=process.env.EGG_BASELINE
+const file=f=>path.resolve(__dirname,f)
 const asset=f=>{
  let b=fs.readFileSync(file(f))
  return 'data:image/'+(b[0]===137?'png':b[0]===255?'jpeg':'webp')+';base64,'+b.toString('base64')
@@ -11,10 +13,10 @@ const caption=({r,m})=>[r.code,r.name+' '+r.sub,r.title,m.label].filter(Boolean)
 const figures=views.map(({r,m,id})=>{
  function frame(label,src,attr=''){return '<figure '+attr+'><figcaption>'+label+'</figcaption><button aria-label="Enlarge '+txt(r.name+' '+label)+'"><img src="'+asset(src)+'" alt="'+txt(label)+'"></button></figure>'}
  const source=r.kind==='Box art'?'Scalemates':'Hasegawa'
- const prev=!m.ed?frame('First version','r'+m.i+'.webp','class="old"'):''
+ const prev=previous?frame('Previous model',path.resolve(previous,m.thumb),'class="old"'):!m.ed?frame('First version','r'+m.i+'.webp','class="old"'):''
  const detail=frame(m.i===6?'Astronaut':'Cockpit','focus'+id+'.webp','class="closeup"')
  const ref=frame(r.kind+' · Hasegawa',m.ref,'class="ref" data-crop="'+m.crop.join(' ')+'"')
- return '<article id="'+id+'"><div class="heading"><small>'+r.code+'</small><h2>'+txt(r.name+' '+r.sub)+(m.label?' · '+m.label:'')+'</h2></div><p class="sub">'+txt(r.group)+' &nbsp; / &nbsp; '+txt(r.title)+'</p><div class="figures">'+prev+frame(m.ed?'3D model':'Revised model',m.thumb,'class="full"')+detail+ref+'</div><p>'+txt(r.note)+'</p><a href="'+r.source+'" target="_blank" rel="noopener">'+source+' listing for '+r.code+' ↗</a></article>'
+ return '<article id="'+id+'"><div class="heading"><small>'+r.code+'</small><h2>'+txt(r.name+' '+r.sub)+(m.label?' · '+m.label:'')+'</h2></div><p class="sub">'+txt(r.group)+' &nbsp; / &nbsp; '+txt(r.title)+'</p><div class="figures">'+prev+frame(!previous&&m.ed?'3D model':'Revised model',m.thumb,'class="full"')+detail+ref+'</div><p>'+txt(r.note)+'</p>'+dimensions(m.i,id)+'<a href="'+r.source+'" target="_blank" rel="noopener">'+source+' listing for '+r.code+' ↗</a></article>'
 }).join('')
 const content=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Egg Plane Pavilion | Kit comparison</title>
 <style>
@@ -22,8 +24,9 @@ const content=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="
 .closeup,.focus .old,.focus .full{display:none}.focus .closeup{display:block}.focus figure button{aspect-ratio:1.41}
 @media(max-width:760px){body{font-size:14px}.figures{grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:9px}.old{grid-column:1/3;max-width:45%}figcaption{font-size:10px}header{padding:24px 0 10px}nav{flex-wrap:wrap;gap:6px}select{max-width:100%;width:100%;font-size:13px}article{scroll-margin-top:105px}nav button{font-size:12px;padding:8px 13px}.heading{gap:9px}}
 @media print{nav{display:none}body{font-size:11px;padding:0 15px}header{padding:10px 0}article{padding:15px 0}h1{font-size:28px}h2{font-size:18px;margin:0 0 9px}small,figcaption,a{font-size:10px}}
+.dims{margin:14px 0 16px;font-size:14px}.dims summary{cursor:pointer;font-weight:bold}.dims table{border-collapse:collapse;width:min(100%,640px);font-variant-numeric:tabular-nums}.dims td,.dims th{padding:7px 4px;border-bottom:1px solid #cdd9df;text-align:right}.dims :is(td,th):first-child{text-align:left}.dims td:nth-child(3){font-weight:bold;background:#e4edf1}
 </style><header id="top"><b>Egg Plane Pavilion &nbsp; / &nbsp; 80 releases · 91 views</b><h1>Kit comparison</h1>
-<p>Choose a kit to compare its 3D model with the available reference. Switch to cockpit details to check the glazing, pilot or flight deck. Select any image to enlarge it. TH1–TH28 also include the first version of each 3D model.</p>
+<p>Choose a kit to compare its 3D model with the available reference. Switch to cockpit details to check the glazing, pilot or flight deck. Select any image to enlarge it. ${previous?'The first column shows the previous geometry at the same camera angle.':'TH1–TH28 also include the first version of each 3D model.'}</p>
 <p>Hasegawa assembled-kit photos cover 68 releases. Eight others use box illustrations from Scalemates and four use Hasegawa marking guides. Those illustrations provide limited evidence of the crew. Dimensions, fine markings and hidden details remain estimates. Separate figures and dioramas are excluded.</p></header>
 <nav><select aria-label="Jump to kit" onchange="location.hash=this.value"><option value="top">Jump to a kit</option>${views.map(v=>'<option value="'+v.id+'">'+txt(caption(v))+'</option>').join('')}</select><button id="whole" aria-pressed="true">Whole kits</button><button id="cockpit" aria-pressed="false">Cockpit details</button><a href="#top">Back to top</a></nav>
 ${figures}<dialog><button>Close</button><img alt="Enlargement"></dialog>
