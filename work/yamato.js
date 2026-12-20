@@ -23,10 +23,51 @@ if(i===2199){
  },2048,2048)
  // Continuous swept shell. The upper edge of the mouth projects past the lower jaw.
  const sweep=(x,t)=>x-.114*t*Math.exp(-Math.pow((x+1.9)/.39,2))
- const shell=hull(p,plating,rows,128,46,'aft'),geo=shell.geometry,pos=geo.attributes.position
+ const shell=hull(p,plating,rows,128,84,'aft'),geo=shell.geometry,pos=geo.attributes.position
  // The chin curls back under the gun, then sweeps forward again to form
  // the red bulb. Keep it in the same skin, with no intersecting ellipsoids.
  const keel=new T.CatmullRomCurve3([[-1.786,-.316],[-1.715,-.415],[-1.788,-.527],[-1.851,-.682],[-1.785,-.879],[-1.471,-1.043],[-1.01,-1.145],[-.56,-1.234]].map(([x,y])=>new T.Vector3(x,y,0)))
+ // Upper frames turn over the gunwale and descend to the timber deck.
+ // The two sides and the planking share the same longitudinal stations.
+ const deck=[[-1.9,.555,.118],[-1.81,.568,.242],[-1.65,.607,.385],[-1.432,.676,.49],[-1.185,.739,.577],[-.86,.747,.64],[-.719,.766,.66],[-.559,.856,.682],[-.309,.902,.713],[.174,.918,.723],[.563,.89,.666],[.921,.793,.547],[1.274,.664,.362],[1.451,.518,.176],[1.617,.325,.08]]
+ const step=T.MathUtils.smoothstep,mix=T.MathUtils.lerp
+ const frames=[]
+ let stem
+ function wrapFrame(x,q,base){
+  const {h:floor,w}=hullAt(deck,x)
+  const amount=Math.sin(Math.min(1,Math.max(0,(x+1.9)/.105))*pi/2)*(1-step(x,1.41,1.617))
+  const front=1-step(x,-1.78,-.806)
+  const notch=Math.sqrt(Math.max(0,1-((x+1.609)/.071)**2))
+  const rise=.035+.142*front-.093*notch+.037*Math.exp(-((x+.59)**2)/.019)
+  const crest=floor+rise,beam=w+.068
+  const a=12*pi/64,startY=q.cy+q.h*Math.sin(a),startZ=q.w*Math.cos(a)
+  for(let j=45;j<=83;j++){
+   const id=base+j,k=Math.min(j,128-j),side=j<64?1:-1
+   let y,z
+   if(k<=53){
+    const t=(k-44)/9
+    y=mix(startY,crest-.023,t)
+    const tangent=-q.w*Math.tan(a)/q.h*(crest-.023-startY)
+    z=mix(startZ,beam,t*t*(3-2*t))+tangent*t*(1-t)**2
+   }else if(k===54){y=crest-.004;z=beam-.008}
+   else if(k===55){y=crest;z=w+.016}
+   else if(k===56){y=crest-.013;z=w}
+   else {y=floor;z=w*(64-k)/7}
+   // The rim curves around the nose in plan, with a scallop on the centreline.
+   const r=Math.abs(z)/beam
+   const bow=1-step(x,-1.79,-1.33)
+   const px=x-bow*(.121-.141*r*r)
+   // Roll the sides into one rounded stem. Cut the centre fairlead
+   // down into that rim, with a short return to the recessed deck.
+   const cap=1-step(x,-1.812,-1.763)
+   const scallop=Math.sqrt(Math.max(0,1-(z/.086)**2))
+   if(k>=56)y=mix(y,crest-.099*scallop,cap)
+   if(k<=54)y-=.019*cap*step(k,44,52)
+   pos.setXYZ(id,mix(pos.getX(id),px,amount),mix(pos.getY(id),y,amount),mix(pos.getZ(id),side*z,amount))
+  }
+  if(x<=-1.812)stem=base
+  if(x>=-1.763&&x<=1.425)frames.push(base)
+ }
  const uv=geo.attributes.uv
  for(let j=0;j<pos.count;j++){
   const x=pos.getX(j),t=-Math.cos(2*pi*(j%129)/128)
@@ -41,6 +82,7 @@ if(i===2199){
   const u=Math.min(v,1-v)
   const mapped=u<base?u*edgeV/base:edgeV+(u-base)*(.5-edgeV)/(.5-base)
   uv.setY(j,v<.5?mapped:1-mapped)
+  if(j%129===128)wrapFrame(x,q,j-128)
  }
  geo.computeVertexNormals()
  const mouth=(a,t)=>[-1.9-.114*Math.cos(a)+t*(.238+.114*Math.cos(a)),.078+(.394-.083*t)*Math.cos(a),(.454-.133*t)*Math.sin(a)]
@@ -56,33 +98,11 @@ if(i===2199){
  for(let j=0;j<32;j++)rod(p,dark,mouth(j*pi/16,0),mouth(j*pi/16,1),.009)
  for(const [depth,color,radius] of [[0,edge,.021],[.15,dark,.012],[.83,blue,.009]])loop(p,color,Array.from({length:129},(_,j)=>mouth(j*pi/64,depth)),radius)
  ring(p,lit(0x69edff),-1.68,.078,0,.268,.018)
- // Raised bow with a circular fairlead.
- const prow=group(p,-2.031,.627,0)
- const lip=new T.Shape()
- lip.moveTo(-.144,.051);lip.quadraticCurveTo(-.19,-.046,-.075,-.287)
- lip.lineTo(.54,-.123);lip.lineTo(.605,.079);lip.quadraticCurveTo(.278,.002,.112,.092)
- lip.bezierCurveTo(.184,-.175,-.139,-.155,-.093,.054);lip.closePath()
- const stem=new T.ExtrudeGeometry(lip,{depth:.109,bevelSize:.021,bevelThickness:.019,bevelSegments:4})
- mesh(prow,stem,steel,0,0,-.0545)
- for(let s of sides){
-  for(let k=0;k<2;k++)cyl(prow,iron,.206+.083*k,.013,s*.078,.031,.015,'z')
-  for(let j=0;j<4;j++){
-   const x=-.52+j*.143
-   const {h,w,cy}=hullAt(rows,x),t=.806
-   const vent=group(p,x,cy+h*t,s*w*Math.sqrt(1-t*t))
-   vent.rotation.x=s*.92
-   box(vent,dark,0,0,0,.105,.143,.024)
-   for(let k=-1;k<=1;k++)box(vent,iron,k*.029,0,.014*s,.018,.118,.009)
-  }
- }
  ball(p,red,-.57,-1.157,0,.366,.156,.289)
  // Stepped armoured decks and the two forward batteries.
  const tier=(g,m,x,y,z,r,h,k=1,depth=1,n=12)=>{
   const a=mesh(g,new T.CylinderGeometry(r*k,r,h,n),m,x,y,z);a.scale.z=depth;return a
  }
- // Continuous forecastle and walkways. Each station gives longitudinal
- // position, deck height, half-beam and depth to the lower armour belt.
- const deck=[[-2.005,.592,.104,.198],[-1.875,.631,.265,.261],[-1.666,.695,.437,.304],[-1.432,.749,.546,.302],[-1.185,.78,.604,.273],[-.86,.78,.659,.244],[-.719,.796,.698,.237],[-.559,.883,.738,.295],[-.309,.925,.774,.327],[.174,.944,.78,.343],[.563,.924,.728,.326],[.921,.82,.588,.302],[1.274,.68,.398,.249],[1.451,.523,.215,.21]]
  const deckPaint=mat(0xffffff,.28,.51)
  deckPaint.map=paint((c,w,h)=>{
   for(let j=0;j<32;j++){
@@ -93,40 +113,37 @@ if(i===2199){
    for(let x=(j*137)%386;x<w;x+=386)c.fillRect(x,y,2,24)
   }
  },2048,768)
- function strip(m,section,flip=false){
-  const pts=[],uv=[],indices=[]
-  deck.forEach(([x,y,w,h],j)=>{
-   for(const [dy,z] of section(w,h)){pts.push(x,y+dy,z);uv.push((x+2.005)/3.456,.5+z/1.6)}
-   const n=2*j
-   if(j)indices.push(n-2,n-1,n,n,n-1,n+1)
-  })
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  g.setIndex(flip?indices.reverse():indices);g.computeVertexNormals()
-  mesh(p,g,m,0,0,0)
+ // Replace the central triangles with timber, reusing the exact shell
+ // positions. This keeps the recessed floor joined through the bow lift.
+ const first=frames[0],last=frames.at(-1),keep=[],wood=[],pts=[],tex=[]
+ const indices=geo.index.array
+ for(let i=0;i<indices.length;i+=3){
+  const tri=[indices[i],indices[i+1],indices[i+2]]
+  if(tri.every(k=>k>=first&&k<last+129&&k%129>=57&&k%129<=71)){
+   for(const k of tri){
+    const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k)
+    wood.push(pts.length/3);pts.push(x,y,z);tex.push((x+2)/3.55,.5+z/1.6)
+   }
+  }else keep.push(...tri)
  }
- strip(deckPaint,w=>[[0,-w],[0,w]])
- strip(dark,(w,h)=>[[-h,-w*.79],[-h,w*.79]],true)
- for(let s of sides){
-  strip(edge,w=>[[0,s*w],[-.038,s*(w+.016)]],s<0)
-  strip(steel,(w,h)=>[[-.038,s*(w+.016)],[-h,s*w*.79]],s<0)
-  loop(p,edge,deck.map(([x,y,w])=>[x,y+.013,s*(w-.009)]),.016)
-  loop(p,dark,deck.map(([x,y,w])=>[x,y-.054,s*(w+.006)]),.009)
-  for(let j of [3,4,5,7,8,9,10]){
-   const [x,y,w]=deck[j]
-   const slit=group(p,x,y-.097,s*(w-.023))
-   slit.rotation.x=-s*.48
-   box(slit,iron,0,0,0,.138,.052,.018)
-   for(let k=-2;k<=2;k++)box(slit,edge,k*.025,0,s*.013,.006,.047,.009)
-  }
+ geo.setIndex(keep)
+ const timber=new T.BufferGeometry()
+ timber.setAttribute('position',new T.Float32BufferAttribute(pts,3))
+ timber.setAttribute('uv',new T.Float32BufferAttribute(tex,2))
+ timber.setIndex(wood);timber.computeVertexNormals()
+ mesh(p,timber,deckPaint,0,0,0)
+ for(const j of [54,74]){
+  const rail=frames.map(base=>new T.Vector3().fromBufferAttribute(pos,base+j))
+  mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(rail),220,.009,8),edge,0,0,0)
  }
- for(const [x,y,w,h] of [deck[0],deck.at(-1)]){
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',new T.Float32BufferAttribute([[0,w],[-.038,w+.016],[-h,w*.79],[-h,-w*.79],[-.038,-w-.016],[0,-w]].flatMap(([a,b])=>[x,y+a,b]),3))
-  const faces=[0,1,2,0,2,3,0,3,4,0,4,5]
-  g.setIndex(x<0?faces.reverse():faces);g.computeVertexNormals();mesh(p,g,steel,0,0,0)
+ // Line the curved centre cut with dark metal.
+ const fairlead=[]
+ for(let j=61;j<=67;j++){
+  const v=new T.Vector3().fromBufferAttribute(pos,stem+j)
+  fairlead.push([v.x-.006,v.y+.004,v.z])
  }
- const mounts=[[-1.081,.798,.379,.129],[-.41,.986,.434,.225],[.298,.959,.498,.129]]
+ loop(p,iron,fairlead,.015)
+ const mounts=[[-1.081,.769,.379,.129],[-.41,.986,.434,.225],[.298,.959,.498,.129]]
  for(const [x,y,r,depth] of mounts){
   tier(p,dark,x,y-depth/2,0,r,depth,1,.94);tier(p,steel,x,y,0,r,.051,.97,.94)
  }
@@ -316,7 +333,7 @@ if(i===2199){
  }
 
  // Give the forecastle a rising sheer ahead of the first barbette.
- // Deform in ship space so the lip, hawse holes, lining and shell stay joined.
+ // Deform in ship space so the rim, planks, lining and shell stay joined.
  p.updateMatrixWorld(true)
  const worldToShip=p.matrixWorld.clone().invert(),v=new T.Vector3()
  for(const section of forecastle)section.traverse(m=>{
@@ -328,7 +345,7 @@ if(i===2199){
    v.fromBufferAttribute(a,j).applyMatrix4(local)
    if(v.x>=-1.34)continue
    const run=(-v.x-1.34)/.84
-   const lift=.369*run*run*T.MathUtils.smoothstep(v.y,-.45,.46)
+   const lift=.285*run*run*T.MathUtils.smoothstep(v.y,-.45,.46)
    if(!lift)continue
    v.y+=lift
    v.applyMatrix4(inv)
