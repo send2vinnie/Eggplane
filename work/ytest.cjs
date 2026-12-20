@@ -14,7 +14,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.click('#focus');await snap('ybridge')
  await p.click('#close');await p.setViewportSize({width:390,height:844});await snap('ymobile')
  await p.click('#grid');await p.fill('#search','yamato');await p.click('section [data-i="81"]')
- await p.click('#next');assert.match(await p.locator('h1').innerText(),/F-15/)
+ for(const [title,hash] of [[/F-35/,'#f-35'],[/DARKSTAR/,'#darkstar'],[/F-15/,'']]){
+  await p.click('#next')
+  assert.match(await p.locator('h1').innerText(),title)
+  assert.equal(new URL(p.url()).hash,hash)
+ }
  assert.equal(errors.length,0)
  }finally{await b.close()}
 })()
