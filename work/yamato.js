@@ -102,7 +102,7 @@ if(i===2199){
   }
  }
  geo.computeVertexNormals()
- const mouth=(a,t)=>[-1.9-.114*Math.cos(a)+t*(.238+.114*Math.cos(a)),.078+(.394-.083*t)*Math.cos(a),(.454-.133*t)*Math.sin(a)]
+ const mouth=(a,t)=>[-1.9-.114*Math.cos(a)+t*(.179+.114*Math.cos(a)),.078+(.394-.083*t)*Math.cos(a),(.454-.133*t)*Math.sin(a)]
  const wall=[],ix=[]
  for(let j=0;j<=128;j++){
   for(let t of [0,1])wall.push(...mouth(j*pi/64,t))
@@ -110,11 +110,11 @@ if(i===2199){
  }
  const inner=new T.BufferGeometry();inner.setAttribute('position',new T.Float32BufferAttribute(wall,3));inner.setIndex(ix);inner.computeVertexNormals()
  const liner=mat(0x233b52,.48,.42);liner.side=T.DoubleSide;mesh(p,inner,liner,0,0,0)
- cyl(p,blue,-1.652,.078,0,.324,.024,'x')
- ball(p,lit(0xddffff),-1.672,.078,0,.045,.245,.245)
+ cyl(p,blue,-1.711,.078,0,.324,.024,'x')
+ ball(p,lit(0xddffff),-1.731,.078,0,.045,.245,.245)
  for(let j=0;j<32;j++)rod(p,dark,mouth(j*pi/16,0),mouth(j*pi/16,1),.009)
  for(const [depth,color,radius] of [[0,edge,.021],[.15,dark,.012],[.83,blue,.009]])loop(p,color,Array.from({length:129},(_,j)=>mouth(j*pi/64,depth)),radius)
- ring(p,lit(0x69edff),-1.68,.078,0,.268,.018)
+ ring(p,lit(0x69edff),-1.739,.078,0,.268,.018)
  ball(p,red,-.57,-1.157,0,.366,.156,.289)
  // Stepped armoured decks and the two forward batteries.
  const tier=(g,m,x,y,z,r,h,k=1,depth=1,n=12)=>{
@@ -261,7 +261,7 @@ if(i===2199){
   },256,256)
   const ag=new T.PlaneGeometry(1,1,24,24),ap=ag.attributes.position
   for(let j=0;j<ap.count;j++){
-   const x=-1.351+.234*ap.getX(j),y=.166+.367*ap.getY(j),{h,w,cy}=hullAt(rows,x),t=(y-cy)/h
+   const x=-1.351+.163*ap.getX(j),y=.166+.367*ap.getY(j),{h,w,cy}=hullAt(rows,x),t=(y-cy)/h
    ap.setXYZ(j,sweep(x,t),y,s*(w*Math.sqrt(1-t*t)+.007))
   }
   ag.computeVertexNormals();forecastle.push(mesh(p,ag,anchor,0,0,0))
@@ -363,15 +363,14 @@ if(i===2199){
    if(v.x>=-.83)continue
    const run=Math.max(0,(-v.x-1.34)/.84)
    const lift=.285*run*run*T.MathUtils.smoothstep(v.y,-.45,.46)
-   // Ease the extension into the middle hull. Move the complete bore
-   // as a unit and let the lower bulb trail the forward rim.
+   // Sweep the whole upper hull forward from the chin. The cannon
+   // travels with the bow, leaving a gentle rake up to the deck rim.
    const reach=step(-v.x,.83,1.84)
-   // Carry the carved rim and recessed deck forward together. The
-   // round gun lip finishes below .495, clear of this second sweep.
-   const fore=step(-v.x,1.24,1.91)
-   const upper=fore*Math.sin(pi/2*T.MathUtils.clamp((v.y-.495)/.166,0,1))
-   v.x-=.32*reach*(.66+.34*step(v.y,-.91,-.32))+.237*upper
-   v.y+=lift+.097*fore*step(v.y,.51,.726)
+   const fore=step(-v.x,1.06,1.65)
+   const chin=step(-v.y,.31,.485)*(1-step(-v.y,.485,.79))
+   const rake=.117*step(v.y,.07,.68)
+   v.x-=.32*reach+fore*(.316-.056*chin+rake)
+   v.y+=lift+.073*fore*step(v.y,.21,.74)
    v.applyMatrix4(inv)
    a.setXYZ(j,v.x,v.y,v.z)
    moved=true
