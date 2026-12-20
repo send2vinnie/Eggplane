@@ -136,7 +136,7 @@ const KNOB={
  '24':{pod:1.12,podX:0.22,podY:-0.165,tilt:0.111,ax:1.12,az:0.82,egg:0.2,podTilt:0.36},
  '26':{pod:1.025,podX:-0.388,podY:-0.225,canopyY:-0.022,canopyL:0.9,canopyH:0.875,canopyS:0.95,wingX:-0.03,wingL:0.862,wingS:1.025,htailX:0.03,htailL:0.887},
  '1':{bow:-1.671,stern:-0.487,beam:0.365,peak:1.249,rise:0.625,aft:0.84,inX:-0.45,inRake:-0.199,inH:0.94,inW:0.94,finX:-0.02,finL:0.8,finH:0.988,wingX:-0.13,nozzleX:-0.04},
- '5':{bow:-1.298,stern:0.21,beam:0.462,peak:1.334,rise:0.65,aft:0.705,inX:0.025,inY:0.04,inRake:-0.036,finX:-0.06,finL:1.137,finH:0.85,wingX:-0.1,wingL:0.975,wingS:1.075,nozzleX:-0.06,nozzleL:0.95,nozzleH:1.05},
+ '5':{bow:-1.298,stern:0.21,beam:0.462,peak:1.334,rise:0.65,aft:0.705,inX:0.025,inY:0.04,inRake:-0.036,finX:-0.06,finL:1.137,finH:0.85,wingX:-0.1,wingL:0.975,wingS:1.075,nozzleX:-0.465,nozzleL:0.95,nozzleH:1.05},
  '13':{cx:0.04,cy:0.075,ch:0.95,cw:0.838,finX:-0.03,finL:0.988,finH:1.012,wingX:-0.01,wingL:1.05,htailX:0.01,htailL:1.15},
  '16':{finX:0.04,finL:1.05,finH:1.1,wingX:-0.08,wingL:0.95,noseX:-0.04,inS:1.08,lipT:0.035,cl:0.9,cx:0.02,ch:1.04,inY:-0.02},
  '17':{cx:-0.12,cl:0.85,cy:0.075,ch:0.95,cw:0.787,back:0.75,backY:-0.12,backX:0.27,inX:0.03,inRake:0.06,finX:0.12,finL:1.1,finH:1.1,htailL:0.95,htailS:0.825,nozzleX:-0.08,nozzleH:1.05,pilotS:0.92,inY:0.08},
@@ -594,6 +594,7 @@ function plane(i,edition=''){
  const residual=refinement[i]??(i===64703||i===64704?refinement[64702]:null)
  if(residual)partXform(p,(name,d)=>residual[name]??d)
  const q=unmirror(settle(FIT[i]?morph(p,FIT[i]):p))
+ closeEnds(q)
  return ground(GLUE_OFF?q:glue(q,GLUE_AT[i+'/'+edition]??GLUE_AT[i]??''))
 }
 // Ground contact. Every model is built standing on the plinth (y=-1.36) on its tyres, skids or stand. The part

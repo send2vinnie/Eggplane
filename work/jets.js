@@ -206,7 +206,7 @@ if(is(13,16,19,20,22)){
       stroke(c,'#999ea3',[[.123,0],[.123,1]],.0016)
     }
     for(let x of [.721,.906]){stroke(c,'#3035434f',[[x,0],[x,1]],.001);for(let k=0;k<45;k++)disk(c,'#26283363',x+.005,k/45,.0024,.0027)}
-  }),area)
+  }),area,72,26,sabre||mig?'ports':'both')
   // Intake and exhaust wells
   function port(g,x,y,z,r,depth,lip,oval=1,sign=-1,tube=.073){
     let a=group(g,x,y,z);a.rotation.y=sign<0?0:pi;a.scale.y=oval
@@ -623,7 +623,7 @@ if(is(13,16,19,20,22)){
           c.fillStyle=black;c.fillRect(-.14,-.072,.271,.144);c.fillStyle=yellow;c.fillRect(-.131,-.058,.255,.116)
           type(c,'RESCUE',black,0,0,.202,.071,s<0);c.restore()
         }
-      }),shell)
+      }),shell,72,26,'aft')
       let f=shell[0];PART='intake';port(nacelle,f[0],0,0,f[2],.025,naval?R:trainer?skin:green,f[1]/f[2]);PART=''
       if(testUnit){
         ball(flank,skin,-.146,-.071,1.403,.568,.103,.125)

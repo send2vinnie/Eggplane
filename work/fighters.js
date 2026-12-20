@@ -17,7 +17,7 @@ if(is(1,2,3,4,5,14,15,27)){
  :cat?[[-1.82,-.157,.01,.01],[-1.74,-.142,.253,.27],[-1.45,-.066,.55,.57],[-1.04,-.011,.751,.719],[-.5,.005,.84,.84],[.056,.032,.81,.858],[.68,.07,.62,.737],[1.38,.112,.37,.53],[1.68,.11,.17,.31]]
  :falcon?[[-2.02,-.218,.015,.015],[-1.84,-.19,.189,.203],[-1.37,-.095,.437,.52],[-.91,-.019,.576,.697],[-.4,.09,.752,.803],[.157,.165,.802,.825],[.643,.166,.741,.746],[1.17,.122,.562,.595],[1.48,.09,.412,.432]]
  :hornet?[[-1.86,-.29,.039,.057],[-1.68,-.232,.258,.303],[-1.22,-.082,.55,.553],[-.751,.06,.743,.703],[-.24,.129,.84,.79],[.222,.155,.87,.82],[.75,.138,.753,.715],[1.325,.094,.433,.516],[1.49,.06,.35,.433]]
- :[[-1.81,-.287,.021,.02],[-1.68,-.227,.282,.303],[-1.27,-.082,.564,.603],[-.68,.082,.825,.777],[-.18,.113,.92,.86],[.41,.107,.895,.885],[.98,.122,.717,.764],[1.39,.129,.445,.57],[1.53,.121,.357,.526]]
+ :[[-1.81,-.287,.021,.02],[-1.68,-.227,.282,.303],[-1.27,-.082,.564,.603],[-.68,.082,.825,.777],[-.18,.113,.92,.86],[.41,.107,.895,.885],[.91,.148,.662,.718],[1.15,.252,.415,.483],[1.355,.401,.247,.294],[1.56,.536,.144,.176],[1.771,.618,.074,.089]]
  // Canopy footprint (bow, stern, half-width at the sill) and crown height; KNOB values come from the part fit.
  const [bow0,stern0,beam0,peak0]=eagle?[-1.489,.263,.47,1.249]:cat?[-1.676,.026,.542,1.143]:falcon?[-1.39,.29,.48,1.459]:hornet?[-1.247,.15,.435,1.388]:[-1.413,.34,.47,1.284]
  const bow=K('bow',bow0),stern=K('stern',stern0),beam=K('beam',beam0),peak=K('peak',peak0),rise=K('rise',1),aft=K('aft',.72)
@@ -342,10 +342,11 @@ if(is(1,2,3,4,5,14,15,27)){
  }
  for(let s of sides){
   let car=mat(white,.12,angel?.18:.375);car.map=fuselageMap(s)
-  grid(p,car,168,48,(u,v)=>{
+  const half=grid(p,car,168,48,(u,v)=>{
    let x=T.MathUtils.lerp(lines[0][0],lines.at(-1)[0],u),{y,h,w,alpha}=section(x),a=T.MathUtils.lerp(-pi/2,alpha,v)
    return [x,y+h*Math.sin(a),s*w*Math.cos(a),.5+x/4.4,.5+a/pi]
   },s<0)
+  endRing(half,168*49,48)
  }
  // Framing follows the bubble itself, including the asymmetric rake of the windscreen.
  const edge=(t,a)=>{let {x,base,top,r}=section(bow+(stern-bow)*t);return [x,base+Math.sin(a)*(top-base),Math.cos(a)*r]}
@@ -477,7 +478,7 @@ if(is(1,2,3,4,5,14,15,27)){
  if(falcon)nozzle(0,.094,.444)
  // The Phantom kit carries the stabilators high on a raised spine
  // between the jet pipes, directly beneath the rudder.
- if(phantom)hull(p,finish,[[.883,.139,.235,.638],[1.174,.166,.226,.664],[1.518,.164,.171,.682],[1.772,.091,.103,.695],[1.846,.015,.024,.705]])
+ if(phantom)hull(p,finish,[[.813,.156,.215,.699],[1.105,.218,.234,.771],[1.498,.227,.178,.787],[1.72,.173,.121,.812],[1.846,.022,.029,.858]])
  if(!twin)fin(1)
  const point=lines[0]
  ball(p,hornet&&!angel?0xd9b991:finish,point[0],point[1],0,hornet?.048:.026,hornet?.059:.026,hornet?.066:.026)
@@ -503,7 +504,9 @@ if(is(1,2,3,4,5,14,15,27)){
    let y1=power(Math.sin(v*pi*2)),z1=power(Math.cos(v*pi*2))
    return [x+r*y1,y+y1*h,z+w*z1]
   }
-  if(plum||sunbird||recon||finale||blackP){
+  let duct
+  const decorated=plum||sunbird||recon||finale||blackP,segments=decorated?72:56
+  if(decorated){
    const surfacePaint=mat(white,.14,blackP?.25:.404)
    surfacePaint.map=paint((ctx,w,h)=>{
     ctx.fillStyle=paintCode;ctx.fillRect(0,0,w,h)
@@ -531,8 +534,9 @@ if(is(1,2,3,4,5,14,15,27)){
      ctx.save();ctx.translate(.345,.008);ctx.rotate(1.019);txt('1961 ★ 2020',0,-.057,.137,'#dfb870',.889);ctx.restore()
     }
    },1024,512)
-   grid(parent,surfacePaint,stations.length*7,72,(u,v)=>{let [x,y,z]=surface(u,v);return [x,y,z,.39+x/2.7,.5+y/1.32]})
-  }else grid(parent,col,stations.length*5,56,surface)
+   duct=grid(parent,surfacePaint,stations.length*7,segments,(u,v)=>{let [x,y,z]=surface(u,v);return [x,y,z,.39+x/2.7,.5+y/1.32]})
+  }else duct=grid(parent,col,stations.length*5,segments,surface)
+  endRing(duct,duct.geometry.attributes.position.count-segments-1,segments)
   const [x,y,z]=stations[0]
   PART='intake'
   grid(parent,0x10151d,5,56,(u,v)=>{let [a,b,d]=surface(0,v);return [a+.118*u,y+(b-y)*(1-u),z+(d-z)*(1-u)]},true)
@@ -567,7 +571,7 @@ if(is(1,2,3,4,5,14,15,27)){
  for(let s of sides){
   let g=group(p);g.scale.z=s
   if(twin)fin(s)
-  if(!falcon)nozzle(s*(cat?.572:eagle?.591:.459),phantom?-.114:.069,cat?.317:eagle?.347:.332)
+  if(!falcon)nozzle(s*(cat?.572:eagle?.591:.459),phantom?-.165:.069,cat?.317:eagle?.347:.332)
   if(eagle){
    inlet(g,inletK([[-.741,-.068,.942,.458,.205,-.174],[-.296,-.065,.928,.452,.234,-.056],[.38,-.029,.853,.414,.261,0],[1.017,.033,.719,.361,.257,0],[1.441,.062,.579,.34,.332,0]]),8.5)
    if(!sky)for(let k=0;k<5;k++)onto(rod(g,dark,[-.812+K('inX',0)+.045*k,.396,.854],[-.791+K('inX',0)+.045*k,.396,1.095],.005),[0,-1,0],'move',.004)
@@ -589,7 +593,7 @@ if(is(1,2,3,4,5,14,15,27)){
    }
   }else if(phantom){
    let panels=sunbird?mat('#dd3f21'):finish
-   inlet(g,inletK([[-.806,-.074,.925,.461,.173,-.036],[-.239,-.069,.927,.462,.216,0],[.381,-.012,.878,.477,.225,0],[.985,-.016,.729,.443,.242,0],[1.351,-.074,.48,.375,.341,0]]),4.71,panels)
+   inlet(g,inletK([[-.806,-.074,.925,.461,.173,-.036],[-.239,-.069,.927,.462,.216,0],[.381,-.012,.878,.477,.225,0],[.735,-.041,.687,.415,.281,0],[1.026,-.104,.485,.381,.335,0]]),4.71,panels)
    box(g,panels,-.691,-.099,.745,.303,.87,.041).rotation.z=.076
    {const roundel=onto(group(g),[0,0,-1],'move',.0015);for(let [col,r,z] of [[W,.239,1.149],[R,.205,1.152]])cyl(roundel,col,-.278,-.031,z,r,.008,'z')}
    if(serial){
@@ -673,7 +677,7 @@ if(is(1,2,3,4,5,14,15,27)){
    :phantom?[[1.059,.124],[1.544,1.292],[1.858,1.222],[1.676,.064]]
    :i===27?[[.934,.325],[1.5,1.463],[1.903,1.404],[1.846,.55],[1.448,.424]]
    :[[.906,.32],[1.456,1.421],[1.806,1.384],[1.891,1.227],[1.821,.504],[1.391,.429]]
-  const stab=part(group(g,0,phantom?.755:falcon?-.08:cat?-.024:hornet?-.048:.063,0),'htail')
+  const stab=part(group(g,0,phantom?.922:falcon?-.08:cat?-.024:hornet?-.048:.063,0),'htail')
   stab.rotation.x=phantom?.323:cat?.044:falcon?.035:0
   sheet(stab,plan,.018,false,({line})=>{
    if(i===14){line(red,.084,[1.211,1.37],[1.917,1.331]);line(blue,.079,[1.211,1.22],[1.917,1.19])}
