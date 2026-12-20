@@ -90,12 +90,50 @@ if(i===3501||i===3502){
    ball(side,skin,.19,.116,.89,.49,.105,.112)
    poly(side,skin,[[1.06,.35],[1.79,.402],[2.19,1.23],[1.94,1.23],[1.39,.74]],.056).position.y=.063
   }
-  const wing=poly(side,skin,d?[[-1.49,.21],[-.21,1.11],[.495,2.08],[.964,2.08],[1.35,.69],[.62,.25]]:[[-.59,.53],[-.22,.955],[.413,2.005],[.876,2.005],[1.21,.68]],.07)
-  wing.position.y=d?-.135:0
-  const mark=(a,b,r=.006)=>rod(side,ink,a,b,r)
-  const wy=wing.position.y+.042
-  mark([.824,wy,1.94],[1.054,wy,.99])
-  mark([.416,wy,1.86],[-.05,wy,1.131])
+  // Loft the wing from inside the intake shoulder. The upper and lower
+  // fairings have different depths because the ducts sit below the wing.
+  const level=d?-.135:0,tip=d?2.08:2.005
+  // span, leading edge, trailing edge, upper and lower half thickness
+  const sections=d?[
+   [.42,-1.18,1.285,.39,.42],[.73,-.82,1.31,.324,.381],
+   [.95,-.484,1.282,.225,.269],[1.075,-.26,1.245,.132,.151],
+   [1.245,-.102,1.195,.068,.067],[1.51,.072,1.122,.05,.04],
+   [tip,.495,.964,.031,.025]
+  ]:[
+   [.44,-.395,1.264,.324,.385],[.74,-.327,1.194,.267,.358],
+   [.92,-.235,1.152,.178,.261],[1.025,-.173,1.123,.112,.157],
+   [1.19,-.08,1.08,.062,.072],[1.46,.084,1.01,.047,.04],
+   [tip,.413,.876,.032,.026]
+  ]
+  const depth=sections.map(([z,,,up,down])=>[z,up,down])
+  const chord=sections.map(([z,front,back])=>[z,back-front,front])
+  function surface(z,t,top){
+   const {h,w}=hullAt(depth,z),line=hullAt(chord,z)
+   const camber=Math.pow(Math.max(0,4*t*(1-t)),.46)*(1.12-.29*t)
+   return [line.w+t*line.h,level+(top?h:-w)*camber,z]
+  }
+  // One closed airfoil per station, with shared vertices around both edges.
+  const pts=[],indices=[],N=64,M=80
+  for(let row=0;row<=M;row++){
+   const z=T.MathUtils.lerp(sections[0][0],tip,row/M)
+   for(let j=0;j<N;j++){
+    const t=(1-Math.cos(j*2*pi/N))/2
+    pts.push(...surface(z,t,j<N/2))
+    const a=row*N+j,b=row*N+(j+1)%N
+    if(row)indices.push(a-N,a,b,b,b-N,a-N)
+   }
+  }
+  for(let j=1;j<N-1;j++){
+   const end=N*M
+   indices.push(0,j,j+1,end,end+j+1,end+j)
+  }
+  const foil=new T.BufferGeometry()
+  foil.setAttribute('position',new T.Float32BufferAttribute(pts,3))
+  foil.setIndex(indices);foil.computeVertexNormals()
+  mesh(side,foil,skin,0,0,0)
+  for(const fraction of [.105,.824]){
+   loop(side,ink,Array.from({length:20},(_,j)=>surface(T.MathUtils.lerp(1.21,tip-.04,j/19),fraction,true)),.004)
+  }
   if(d)ball(side,skin,.707,-.175,2.086,.42,.043,.054).rotation.z=.2
   const tail=group(side,d?.593:.87,d?.314:.216,d?.744:.583)
   tail.rotation.x=d?.304:.405
