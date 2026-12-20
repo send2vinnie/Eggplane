@@ -108,11 +108,14 @@ if(i===2199){
   const faces=[0,1,2,0,2,3,0,3,4,0,4,5]
   g.setIndex(x<0?faces.reverse():faces);g.computeVertexNormals();mesh(p,g,steel,0,0,0)
  }
- for(const [x,y,r] of [[-1.081,.798,.379],[-.41,.986,.434],[.298,.959,.498]]){
-  tier(p,dark,x,y-.064,0,r,.129,1,.94);tier(p,steel,x,y,0,r,.051,.97,.94)
+ const mounts=[[-1.081,.798,.379,.129],[-.41,.986,.434,.225],[.298,.959,.498,.129]]
+ for(const [x,y,r,depth] of mounts){
+  tier(p,dark,x,y-depth/2,0,r,depth,1,.94);tier(p,steel,x,y,0,r,.051,.97,.94)
  }
  const forecastle=p.children.slice()
- function battery(x,y){
+ function battery([x,platform],elevation){
+  // Seat the rotating ring on the top plate with a slight overlap.
+  const y=platform+.051/2
   const g=group(p,x,y,0)
   cyl(g,iron,0,.018,0,.298,.055)
   tier(g,steel,0,.143,0,.365,.242,.723,1.055,8).rotation.y=pi/8
@@ -127,7 +130,7 @@ if(i===2199){
    box(g,steel,.103,.292,s*.104,.105,.011,.069)
   }
   for(let a of [-1,0,1]){
-   const b=group(g,-.208,.146,a*.141);b.rotation.z=-.192
+   const b=group(g,-.208,.146,a*.141);b.rotation.z=-elevation
    ball(b,iron,0,0,0,.081,.079,.064)
    cyl(b,dark,-.164,0,0,.046,.324,'x',.059)
    cyl(b,edge,-.412,0,0,.029,.291,'x',.04)
@@ -135,7 +138,7 @@ if(i===2199){
    cyl(b,black,-.57,0,0,.024,.008,'x')
   }
  }
- battery(-1.081,.823);battery(-.41,1.107)
+ battery(mounts[0],.192);battery(mounts[1],.26)
  // Bridge decks, lit window strips, signal yards and paired lattice arrays.
  const tower=group(p,.345,.974,0)
  tier(tower,steel,0,.218,0,.452,.49,.64,1.1,10)
