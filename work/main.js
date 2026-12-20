@@ -167,9 +167,9 @@ const KNOB={
  '65872':{canopyX:-0.04,canopyY:0.075,canopyL:0.975,finX:0.08,finL:1.1},
  '65876':{canopyY:0.03,canopyS:0.95,wingS:1.063},
  '65899':{canopyX:-0.03,canopyY:0.007,canopyL:0.95,canopyS:0.825,finX:-0.04,finL:1.05},
- '27':{bow:-1.38,stern:0.24,beam:0.442,peak:1.384,rise:0.65,aft:0.72,finX:-0.04,finL:1.012,finH:1.1,wingS:1.063,htailX:-0.09,htailS:0.938,nozzleX:-0.05,nozzleH:0.887},
- '3':{bow:-1.39,stern:0.21,beam:0.45,peak:1.497,rise:0.9,finL:1.063,finH:1.213,htailX:-0.16,htailL:1.012,htailS:1.05},
- '14':{bow:-1.39,stern:0.21,beam:0.45,peak:1.497,rise:0.9,finL:1.063,finH:1.213,htailX:-0.16,htailL:1.012,htailS:1.05}
+ '27':{bow:-1.38,stern:0.24,beam:0.442,peak:1.384,rise:0.65,aft:0.72,finX:-0.04,finL:1.012,finH:1.1,wingS:1.063,htailS:0.938,nozzleX:-0.05,nozzleH:0.887},
+ '3':{bow:-1.39,stern:0.21,beam:0.45,peak:1.497,rise:0.9,finL:1.063,finH:1.213,htailL:1.012,htailS:1.05},
+ '14':{bow:-1.39,stern:0.21,beam:0.45,peak:1.497,rise:0.9,finL:1.063,finH:1.213,htailL:1.012,htailS:1.05}
 }
 const knob=(i,ed,name,d)=>KNOB[i+'/'+ed]?.[name]??KNOB[i]?.[name]??d
 // SHARED_PARTS

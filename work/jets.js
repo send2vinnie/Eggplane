@@ -532,13 +532,15 @@ if(is(13,16,19,20,22)){
       let z=mig?.717+k*1.53:.717+k*1.65,x=mig?-.546+k*.7:-.25+k*.393
       ball(mount,skin,(x+.62)/2,.047,z,(.64-x)/2,.031,.012)
     }
-    let tail=part(group(flank,0,mig?1.162:harrier?.649:sabre?.437:naval?.235:.34,0),'htail')
-    tail.rotation.x=trainer?.158:sabre?-.02:.043
-    let pts=trainer?[[.984,.006],[1.431,1.039],[1.729,1.026],[1.548,.015]]:
-      sabre?[[.924,.009],[1.42,1.193],[1.77,1.168],[1.462,.013]]:
-      harrier?[[.977,.005],[1.526,1.344],[1.811,1.333],[1.725,.014]]:
-      naval?[[.903,.01],[1.32,1.323],[1.508,1.301],[1.324,.02]]:
-      [[.86,.001],[1.452,1.276],[1.727,1.283],[1.611,.003]]
+    // The Sabre and MiG carry their tailplanes on the fin. The other
+    // three roots seat on the tapered tail cone, with separate tip droop.
+    const tail=part(group(flank,0,mig?1.224:harrier?.584:sabre?.692:naval?.398:.361,0),'htail')
+    tail.rotation.x=trainer?.158:harrier?.244:sabre?-.047:naval?0:.032
+    const pts=trainer?[[1.045,.229],[1.496,1.039],[1.785,1.026],[1.562,.113]]:
+      sabre?[[.974,.006],[1.518,1.193],[1.836,1.168],[1.445,.007]]:
+      harrier?[[1.128,.21],[1.595,1.344],[1.908,1.312],[1.648,.075]]:
+      naval?[[.988,.235],[1.463,1.323],[1.677,1.301],[1.414,.089]]:
+      [[.929,.001],[1.514,1.276],[1.791,1.269],[1.534,.003]]
     wing(tail,pts,skin,.02,c=>{
       if(claire){c.fillStyle=s>0?red:black;c.fillRect(0,0,1,.782)}
       if(anniversary){patch(c,black,[0,0],[.877,0],[.346,1],[0,1]);patch(c,lineColor,[.496,0],[.62,0],[.195,1],[.091,1])}
