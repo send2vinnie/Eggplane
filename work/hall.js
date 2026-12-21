@@ -72,6 +72,6 @@ window.setPlaque=(code,name,title)=>{
   c.fillStyle='#ffc637';c.fillRect(48,52,190,58);c.fillStyle='#122538';c.font='bold 38px monospace';c.fillText(code,62,95)
   c.font='bold 64px Arial';let n=name;while(c.measureText(n).width>w-100)n=n.slice(0,-1);c.fillText(n,48,190)
   c.font='32px Arial';c.fillStyle='#405365';c.fillText(title,48,250)
-  c.font='bold 22px monospace';c.fillStyle='#8a6d2e';c.fillText(['YMT','F35','DST'].includes(code)?'SPECIAL EXHIBIT  ·  特別展示':'HASEGAWA  ·  たまごひこーき',48,300)},1024,620)
+  c.font='bold 22px monospace';c.fillStyle='#8a6d2e';c.fillText(['YMT','F35','DST','PTL'].includes(code)?'SPECIAL EXHIBIT  ·  特別展示':'HASEGAWA  ·  たまごひこーき',48,300)},1024,620)
  plaqueFace.material.needsUpdate=true
 }

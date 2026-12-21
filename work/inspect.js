@@ -103,7 +103,7 @@ function inspect(i,detail=false,version=i===idx?member:0){
  inspecting=true
  const r=current(),v=aircraft(),{name,sub,more:extra}=r,box=r.kind==='Box art'
  const html='<h2><small>'+codeLabel(r)+'</small>'+name+(r.members.length>1&&r.members[0].i!==r.members[1].i?' &amp; ':' ')+sub+'</h2>'+
- '<div id="tools"><div class="tabset"><button id="whole">'+(r.code==='YMT'?'Whole ship':r.guest?'Whole aircraft':'Whole kit')+'</button><button id="focus">'+(r.code==='YMT'?'Bridge':idx===6?'Astronaut':v.i===60507?'747 cockpit':'Cockpit')+'</button>'+(v.i===60507?'<button id="orbiter">Shuttle cockpit</button>':'')+'</div>'+
+ '<div id="tools"><div class="tabset"><button id="whole">'+(r.code==='YMT'?'Whole ship':r.guest?'Whole aircraft':'Whole kit')+'</button><button id="focus">'+(r.code==='YMT'?'Bridge':r.code==='PTL'?'Thrust fans':idx===6?'Astronaut':v.i===60507?'747 cockpit':'Cockpit')+'</button>'+(v.i===60507?'<button id="orbiter">Shuttle cockpit</button>':'')+'</div>'+
  (pairButtons()||'<p class="mini">Drag to rotate · Scroll to zoom</p>')+'<div class="buttons"><button id="before" aria-label="Previous kit">'+$('#prev').innerHTML+'</button><span>'+idx+' / '+total+'</span><button id="after" aria-label="Next kit">'+$('#next').innerHTML+'</button></div></div>'+
  '<div class="study"><figure><div class="modelview" id="live"></div><figcaption>Interactive 3D model'+(v.label?' · '+v.label:'')+'</figcaption></figure><figure><div class="photo"><img id="photo" alt="'+r.kind+' of '+name+'"></div><figcaption>'+r.kind+(r.guest?' · '+r.name:' · Hasegawa')+(box?' via Scalemates':'')+'</figcaption></figure></div>'+
  '<p class="description"><strong>'+r.title+'</strong> · '+r.note+'</p>'+
