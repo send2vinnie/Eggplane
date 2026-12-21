@@ -1,6 +1,6 @@
 // Utopia Labs Portal. Aircraft coordinates run from nose (-X) to tail (+X).
 if(i===3503){
- const pearl=mat(0xf1f3f8,.23,.28),carbon=mat(0x11151e,.31,.28)
+ const wingAlloy=mat(0xc4c8ce,.71,.57),carbon=mat(0x11151e,.31,.28)
  const onyx=mat(0x060912,.38,.12),alloy=mat(0x68768a,.66,.27)
  const light=color=>new T.MeshBasicMaterial({color,toneMapped:false})
  const ice=light(0xeaffff),red=light(0xff3044)
@@ -61,7 +61,7 @@ if(i===3503){
   const root=group(side,0,.096,.381)
   for(const up of [1,-1]){
    const wing=group(root);wing.rotation.x=up>0?-.577:.746
-   loft(wing,[[0,-1.22,1.82,.021],[.125,-.31,1.71,.099],[.26,-.064,1.605,.132],[.46,.067,1.51,.138],[.76,.164,1.415,.112],[1.48,.305,1.38,.058],[2.04,.40,1.392,.036],[2.164,.448,1.382,.025],[2.21,.525,1.33,.016],[2.224,.622,1.255,.005]],pearl,true)
+   loft(wing,[[0,-1.22,1.82,.021],[.125,-.31,1.71,.099],[.26,-.064,1.605,.132],[.46,.067,1.51,.138],[.76,.164,1.415,.112],[1.48,.305,1.38,.058],[2.04,.40,1.392,.036],[2.164,.448,1.382,.025],[2.21,.525,1.33,.016],[2.224,.622,1.255,.005]],wingAlloy,true)
    if(up>0)continue
    // The drive housings tuck under the inner halves of the lower blades.
    const drive=group(wing,0,-.149,0)
