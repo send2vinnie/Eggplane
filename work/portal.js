@@ -4,7 +4,12 @@ if(i===3503){
  const onyx=mat(0x060912,.38,.12),alloy=mat(0x68768a,.66,.27)
  const light=color=>new T.MeshBasicMaterial({color,toneMapped:false})
  const ice=light(0xeaffff),red=light(0xff3044)
- const bodyRows=[[-2.38,.004,.008,-.07],[-2.14,.098,.22,-.055],[-1.52,.267,.47,-.01],[-.81,.387,.607,.048],[-.12,.419,.696,.103],[.42,.374,.708,.151],[.99,.247,.62,.175],[1.51,.111,.441,.141],[1.84,.032,.234,.106],[1.92,.012,.06,.1]]
+ // Elliptical paraboloid at the front, sampled densely at its vertex.
+ const nose=Array.from({length:17},(_,k)=>{
+  const t=k/16
+  return [-2.38+.24*t*t,.098*t,.22*t,-.07+.015*t*t]
+ })
+ const bodyRows=[...nose,[-1.52,.267,.47,-.01],[-.81,.387,.607,.048],[-.12,.419,.696,.103],[.42,.374,.708,.151],[.99,.247,.62,.175],[1.51,.111,.441,.141],[1.84,.032,.234,.106],[1.92,.012,.06,.1]]
  const landed=edition==="PTL-L"
  // The middle half of the hull UV wraps over the entire canopy.
  const finish=mat(0xffffff,.26,.2)
@@ -20,21 +25,24 @@ if(i===3503){
  finish.roughnessMap=finish.metalnessMap=surface
  finish.clearcoatRoughnessMap=surface
  const shell=hull(p,finish,bodyRows,128,36)
- // Follow the widest part of each nose section with a flush, tapered lens.
+ // Follow the cap in both directions, with a convex white lens.
  const lensPoints=[],lensFaces=[]
- for(let k=-48;k<=48;k++){
-  const u=Math.abs(k)/48,x=-2.38+.42*u
+ for(let k=-64;k<=64;k++){
+  const t=k/64,u=t*t
+  const x=-2.38+.42*u
   const {w,cy}=hullAt(bodyRows,x)
-  const h=.014*(1-u)**1.65
-  for(const edge of [-1,1]){
-   lensPoints.push(x-.003,cy+edge*h,Math.sign(k)*(w+.002))
+  for(let j=0;j<=12;j++){
+   const v=j/6-1,dy=.021*v*(1-u)**2
+   const dome=.003+.006*(1-v*v)*(1-u)
+   const dx=.24*(dy/.098)**2-dome
+   lensPoints.push(x+dx,cy+.0625*dx+dy,Math.sign(k)*(w+.004*Math.sin(pi*t*t)))
+   const id=(k+64)*13+j
+   if(k>-64&&j)lensFaces.push(id-14,id-13,id,id-14,id,id-1)
   }
-  const j=2*(k+48)
-  if(j)lensFaces.push(j-2,j-1,j,j,j-1,j+1)
  }
  const lamp=new T.BufferGeometry()
  lamp.setAttribute('position',new T.Float32BufferAttribute(lensPoints,3))
- lamp.setIndex(lensFaces)
+ lamp.setIndex(lensFaces);lamp.computeVertexNormals()
  ice.side=T.DoubleSide
  mesh(p,lamp,ice,0,0,0)
  for(const r of [.025,.045,.078]){
@@ -53,7 +61,7 @@ if(i===3503){
   const upper=blade&&parent.rotation.x<0
   const path=new T.CatmullRomCurve3(rows.map(([s,a,b])=>new T.Vector3(s,a,b)))
   const depth=new T.CatmullRomCurve3(rows.map(([s,,,h])=>new T.Vector3(s,h,0)))
-  const points=[],faces=[],n=blade?192:64,m=96
+  const points=[],faces=[],n=blade?192:64,m=blade?144:96
   path.curveType=depth.curveType='catmullrom'
   path.tension=depth.tension=.32
   for(let k=0;k<=m;k++){
@@ -65,6 +73,18 @@ if(i===3503){
     let x=mix(a,mix(aft,b,step(s,blade?1.48:1.39,blade?2.04:1.62)),t)
     const span=blade?s-.337*(1.38-x)*step(s,1.16,2.22):s
     let y=r*(blade ? .39*v : Math.sign(v)*Math.abs(v)**.29)*(1.21-.54*t),z=span
+    // Sweep in physical span so the canted tip and shorter upper blade
+    // cannot introduce a kink between the original loft stations.
+    if(upper)z-=.29*step(span,.73,2.224)
+    if(blade){
+     const run=z/(upper?1.61:1.88)
+     const leading=-.54+.57*(1-Math.exp(-10*run))+.35*run
+     const corner=T.MathUtils.clamp((s-2.04)/.184,0,1)
+     const round=.21*(1-Math.sqrt(1-corner*corner))
+     const shift=(leading+round-a)*(1-step(t,0,.67))
+     x+=shift
+     z+=.337*shift*step(s,1.16,2.22)
+    }
     // Keep the top of the drive inside the lower blade.
     if(!blade){
      if(y>0)y*=.65
@@ -91,8 +111,6 @@ if(i===3503){
      y+=cs*rise-sn*reach
      z+=sn*rise+cs*reach
     }
-    // Shorter upper wings share the unchanged root up to the shoulder.
-    if(upper)z-=.29*step(span,.73,2.224)
     points.push(x,y,z)
     const u=k*n+j,l=k*n+(j+1)%n
     if(k)faces.push(u-n,u,l,l,l-n,u-n)
@@ -199,7 +217,7 @@ if(i===3503){
  frame.rotation.z=landed?0:.104
  if(landed){
   // Match the lowest point of the curved nose to both lower wing tips.
-  const pos=shell.geometry.attributes.position
+  const contact=[shell.geometry.attributes.position,lamp.attributes.position]
   const tips=[]
   frame.updateMatrixWorld(true)
   const v=new T.Vector3()
@@ -215,7 +233,7 @@ if(i===3503){
   for(let pass=0;pass<20;pass++){
    const angle=(lo+hi)/2,s=Math.sin(angle),c=Math.cos(angle)
    let nose=Infinity
-   for(let j=0;j<pos.count;j++)nose=Math.min(nose,pos.getX(j)*s+pos.getY(j)*c)
+   for(const pos of contact)for(let j=0;j<pos.count;j++)nose=Math.min(nose,pos.getX(j)*s+pos.getY(j)*c)
    floor=tips.reduce((y,t)=>Math.min(y,t.x*s+t.y*c),Infinity)
    if(nose>floor)lo=angle
    else hi=angle
