@@ -7,7 +7,7 @@ function concept(i,code,slug,name,sub,note){
 }
 const lightning=concept(3501,'F35','f-35','F-35','Lightning II','A waving pilot under a clear bubble canopy, six missiles and a single petalled nozzle.')
 const star=concept(3502,'DST','darkstar','DARKSTAR','01','An amber canopy, twin engines and vermilion stripes follow the supplied DARKSTAR artwork.')
-const portal=concept(3503,"PTL","portal","Portal","Utopia Labs","A sharp spindle nose leads into four swept wings. Three thrust fans sit beneath each lower wing, with blue-white plasma at the tail.")
+const portal=concept(3503,"PTL","portal","Portal","Utopia Labs","A rounded spindle nose leads into four swept wings. Three thrust fans sit beneath each lower wing, with blue-white plasma at the tail.")
 Object.assign(portal.members[0],{label:"Flight",view:[.85,-.19],point:[.39,-.47,1.02],crop:[.65,.6,2.7]})
 portal.members.push({...portal.members[0],label:"Landed",ed:"PTL-L",view:[.768,.11],point:[.31,-.72,.91],thumb:"portal-landed.webp",ref:"portal-landed-side.webp"})
 module.exports={records:[...records,yamato,lightning,star,portal],legacy}

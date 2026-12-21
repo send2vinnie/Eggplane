@@ -4,7 +4,12 @@ if(i===3503){
  const onyx=mat(0x060912,.38,.12),alloy=mat(0x68768a,.66,.27)
  const light=color=>new T.MeshBasicMaterial({color,toneMapped:false})
  const ice=light(0xeaffff),red=light(0xff3044)
- const bodyRows=[[-2.38,.004,.008,-.07],[-2.14,.098,.22,-.055],[-1.52,.267,.47,-.01],[-.81,.387,.607,.048],[-.12,.419,.696,.103],[.42,.374,.708,.151],[.99,.247,.62,.175],[1.51,.111,.441,.141],[1.84,.032,.234,.106],[1.92,.012,.06,.1]]
+ // Elliptical paraboloid at the front, sampled densely at its vertex.
+ const nose=Array.from({length:17},(_,k)=>{
+  const t=k/16
+  return [-2.38+.24*t*t,.098*t,.22*t,-.07+.015*t*t]
+ })
+ const bodyRows=[...nose,[-1.52,.267,.47,-.01],[-.81,.387,.607,.048],[-.12,.419,.696,.103],[.42,.374,.708,.151],[.99,.247,.62,.175],[1.51,.111,.441,.141],[1.84,.032,.234,.106],[1.92,.012,.06,.1]]
  const landed=edition==="PTL-L"
  // The middle half of the hull UV wraps over the entire canopy.
  const finish=mat(0xffffff,.26,.2)
@@ -20,21 +25,24 @@ if(i===3503){
  finish.roughnessMap=finish.metalnessMap=surface
  finish.clearcoatRoughnessMap=surface
  const shell=hull(p,finish,bodyRows,128,36)
- // Follow the widest part of each nose section with a flush, tapered lens.
+ // Follow the cap in both directions, with a convex white lens.
  const lensPoints=[],lensFaces=[]
- for(let k=-48;k<=48;k++){
-  const u=Math.abs(k)/48,x=-2.38+.42*u
+ for(let k=-64;k<=64;k++){
+  const t=k/64,u=t*t
+  const x=-2.38+.42*u
   const {w,cy}=hullAt(bodyRows,x)
-  const h=.014*(1-u)**1.65
-  for(const edge of [-1,1]){
-   lensPoints.push(x-.003,cy+edge*h,Math.sign(k)*(w+.002))
+  for(let j=0;j<=12;j++){
+   const v=j/6-1,dy=.021*v*(1-u)**2
+   const dome=.003+.006*(1-v*v)*(1-u)
+   const dx=.24*(dy/.098)**2-dome
+   lensPoints.push(x+dx,cy+.0625*dx+dy,Math.sign(k)*(w+.004*Math.sin(pi*t*t)))
+   const id=(k+64)*13+j
+   if(k>-64&&j)lensFaces.push(id-14,id-13,id,id-14,id,id-1)
   }
-  const j=2*(k+48)
-  if(j)lensFaces.push(j-2,j-1,j,j,j-1,j+1)
  }
  const lamp=new T.BufferGeometry()
  lamp.setAttribute('position',new T.Float32BufferAttribute(lensPoints,3))
- lamp.setIndex(lensFaces)
+ lamp.setIndex(lensFaces);lamp.computeVertexNormals()
  ice.side=T.DoubleSide
  mesh(p,lamp,ice,0,0,0)
  for(const r of [.025,.045,.078]){
@@ -209,7 +217,7 @@ if(i===3503){
  frame.rotation.z=landed?0:.104
  if(landed){
   // Match the lowest point of the curved nose to both lower wing tips.
-  const pos=shell.geometry.attributes.position
+  const contact=[shell.geometry.attributes.position,lamp.attributes.position]
   const tips=[]
   frame.updateMatrixWorld(true)
   const v=new T.Vector3()
@@ -225,7 +233,7 @@ if(i===3503){
   for(let pass=0;pass<20;pass++){
    const angle=(lo+hi)/2,s=Math.sin(angle),c=Math.cos(angle)
    let nose=Infinity
-   for(let j=0;j<pos.count;j++)nose=Math.min(nose,pos.getX(j)*s+pos.getY(j)*c)
+   for(const pos of contact)for(let j=0;j<pos.count;j++)nose=Math.min(nose,pos.getX(j)*s+pos.getY(j)*c)
    floor=tips.reduce((y,t)=>Math.min(y,t.x*s+t.y*c),Infinity)
    if(nose>floor)lo=angle
    else hi=angle
