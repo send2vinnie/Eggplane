@@ -37,7 +37,7 @@ Pass edition codes to refresh.cjs to render a subset, for example `node work/ref
 
 ## Built pages
 
-docs/index.html is the built pavilion and docs/comparison.html is the kit comparison report. Each is a single self-contained file, so either can be opened directly in a browser, and GitHub Pages can serve the repository's docs folder as a website. Rebuilding (below) writes fresh copies to output/, which is not tracked; copy them into docs/ to publish an update.
+For GitHub Pages, run `node work/bundle.cjs --pages` with ImageMagick's `convert` installed. Commit `docs/index.html` together with `docs/pavilion/`. The pavilion loads nearby thumbnails first and retrieves full comparison pictures on demand. Content hashes let unchanged assets keep their URLs across releases. Keep the offline build in `output/` separate. The standalone kit report is published as `docs/comparison.html`.
 
 ## Building the pages
 

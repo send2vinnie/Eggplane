@@ -10,9 +10,18 @@ let model,idx=7,member=0,yaw=.71,pitch=.24,zoom=1,spin=false,dirty=true
 const current=()=>records[idx-1],aircraft=()=>current().members[member]
 const codeLabel=r=>r.code.startsWith('TH')?'TH'+r.code.slice(2).padStart(2,'0'):r.code
 const pairButtons=()=>current().members.length>1?'<div class="tabset twin">'+current().members.map((a,n)=>'<button data-pick="'+n+'" aria-pressed="'+(n===member)+'">'+a.label+'</button>').join('')+'</div>':''
+const preview=v=>cards[v.thumb]||assets[v.thumb]
+const nearby=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+  if(!isIntersecting)continue
+  target.src=target.dataset.preview
+  nearby.unobserve(target)
+ }
+},{root:rail,rootMargin:'0px 220px'})
 function change(i,version=0){
  idx=(i-1+total)%total+1;member=version
  const v=aircraft(),r=current()
+ const modelWasVisible=!!model
  if(model)dispose(model)
  model=compact(plane(v.i,v.ed))
  model.traverse(m=>{if(m.material){m.material.fog=false;m.castShadow=!m.material.transparent;m.receiveShadow=!m.material.transparent}})
@@ -27,7 +36,9 @@ function change(i,version=0){
  $('#switch').innerHTML=pairButtons()
  $('#count').textContent=String(idx).padStart(2,'0')+' / '+total
  document.querySelectorAll('article').forEach(a=>a.classList.toggle('active',a.dataset.i==idx))
- let a=rail.children[idx-1];a.querySelector('img').src=assets[v.thumb];rail.scrollTo({left:a.offsetLeft-rail.offsetLeft-rail.clientWidth/2+a.offsetWidth/2,behavior:i!=7?'smooth':'instant'})
+ const a=rail.children[idx-1],img=a.querySelector('img')
+ img.dataset.preview=img.src=preview(v)
+ rail.scrollTo({left:a.offsetLeft-rail.offsetLeft-rail.clientWidth/2+a.offsetWidth/2,behavior:modelWasVisible&&i!=7?'smooth':'instant'})
  reset()
 }
 function reset(){
@@ -47,7 +58,10 @@ function card(r,j,gallery=false){
  a.setAttribute('aria-label',r.code+' '+r.name+' '+r.sub+' '+r.title)
  a.classList.toggle('active',idx===j+1)
  a.innerHTML='<img alt=""><span class="cardTitle">'+(r.name==='Hughes'||r.name==='Space'||r.name==='Vox'||r.name==='747'||pair&&r.members[0].i!==r.members[1].i?r.name+(pair?' + ':' ')+r.sub:r.name)+'</span>'+(gallery?'<div class="caption">'+r.title+'</div>':'')+'<em>'+r.code+'</em>'+(pair?'<b class="two">×2</b>':'')
- a.querySelector('img').src=assets[r.members[0].thumb]
+ const img=a.querySelector('img')
+ img.decoding='async'
+ if(gallery){img.loading='lazy';img.src=preview(r.members[0])}
+ else{img.dataset.preview=preview(r.members[0]);nearby.observe(img)}
  return a
 }
 records.forEach((r,j)=>rail.append(card(r,j)))

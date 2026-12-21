@@ -108,7 +108,7 @@ function inspect(i,detail=false,version=i===idx?member:0){
  '<div class="study"><figure><div class="modelview" id="live"></div><figcaption>Interactive 3D model'+(v.label?' · '+v.label:'')+'</figcaption></figure><figure><div class="photo"><img id="photo" alt="'+r.kind+' of '+name+'"></div><figcaption>'+r.kind+(r.guest?' · '+r.name:' · Hasegawa')+(box?' via Scalemates':'')+'</figcaption></figure></div>'+
  '<p class="description"><strong>'+r.title+'</strong> · '+r.note+'</p>'+
  '<p class="disclosure">'+(r.guest?'Special exhibit based on the supplied concept art. Dimensions and hidden details are estimated.':(r.kind!=='Kit photo'?'No assembled-kit photo is included for this release. ':'')+'Dimensions, markings and hidden cockpit details are estimates. Separate figures and dioramas are excluded.')+'</p>'+
- (extra.length?'<details class="alternate"><summary>Additional references ('+extra.length+')</summary>'+extra.map(f=>'<img alt="Additional design reference" src="'+assets[f]+'">').join('')+'</details>':'')+
+ (extra.length?'<details class="alternate"><summary>Additional references ('+extra.length+')</summary>'+extra.map(f=>'<img loading="lazy" alt="Additional design reference" src="'+assets[f]+'">').join('')+'</details>':'')+
  (r.source?'<a class="source" href="'+r.source+'" rel="noopener" target="_blank">'+(r.guest?'Original design':box?'Scalemates listing':'Hasegawa product page')+' ↗</a>':'')+'<button class="return">Collection</button>'
  $('#content').innerHTML=html
  $('#live').append(canvas);fit=fitModel()
@@ -226,7 +226,7 @@ function renderResults(){
     const item=document.createElement('div')
     item.setAttribute('role','button');item.tabIndex=0;item.dataset.compare=j+1;item.dataset.side=k
     item.innerHTML='<h3>'+r.code+' · '+r.name+' '+r.sub+(v.label?' · '+v.label:'')+' ↗</h3><div class="compare pair"><figure><img alt="3D rendering"><figcaption>3D model</figcaption></figure><figure><img alt="'+r.kind+'"><figcaption>'+r.kind+(r.guest?' · '+r.name:' · Hasegawa')+(r.kind==='Box art'?' via Scalemates':'')+'</figcaption></figure></div><p>'+r.note+'</p>'
-    const [a,b]=item.querySelectorAll('img');a.src=assets[v.thumb];b.src=assets[v.ref]
+    const [a,b]=item.querySelectorAll('img');a.loading=b.loading='lazy';a.src=assets[v.thumb];b.src=assets[v.ref]
     if(r.guest)drawingReady.then(()=>{
      const custom=drawings.get(r.code)
      if(!custom)return
