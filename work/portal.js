@@ -118,15 +118,18 @@ if(i===3503){
   const root=group(side,0,.096,.381)
   for(const up of [1,-1]){
    const wing=group(root);wing.rotation.x=up>0?-.577:.746
-   loft(wing,[[0,-1.22,1.82,.021],[.125,-.31,1.71,.099],[.26,-.064,1.605,.132],[.46,.067,1.51,.138],[.76,.164,1.415,.112],[1.48,.305,1.38,.058],[2.04,.40,1.392,.036],[2.164,.448,1.382,.025],[2.21,.525,1.33,.016],[2.224,.622,1.255,.005]],wingAlloy,true)
+   loft(wing,[[0,-.54,1.82,.021],[.125,-.194,1.71,.099],[.26,-.043,1.605,.132],[.46,.067,1.51,.138],[.76,.164,1.415,.112],[1.48,.305,1.38,.058],[2.04,.40,1.392,.036],[2.164,.448,1.382,.025],[2.21,.525,1.33,.016],[2.224,.622,1.255,.005]],wingAlloy,true)
    if(up>0)continue
    // The drive housings tuck under the inner halves of the lower blades.
    const driveDepth=.64
    const drive=group(wing,0,-.149*driveDepth,0)
    drive.scale.y=driveDepth
-   loft(drive,[[.01,-.242,1.56,.13],[.29,.006,1.515,.17],[.53,.054,1.475,.202],[1.05,.179,1.478,.216],[1.39,.261,1.482,.186],[1.51,.47,1.221,.094],[1.61,.77,1.055,.015]],carbon)
-   for(const [index,s] of [.48,.847,1.214].entries()){
-    const fan=group(drive,.24*s-.045,-.026,s)
+   // Set the drive face behind the alloy leading edge. Keep the three
+   // fan rims aligned with its sweep as the blade narrows toward the tip.
+   const face=s=>.24*s+.103
+   loft(drive,[[.01,-.046,1.56,.13],[.29,face(.29),1.515,.17],[.53,face(.53),1.475,.202],[1.05,face(1.05),1.478,.216],[1.39,face(1.39),1.482,.186],[1.51,.47,1.221,.094],[1.61,.77,1.055,.015]],carbon)
+   for(const [index,s] of [.437,.78,1.123].entries()){
+    const fan=group(drive,face(s)+.024,-.026,s)
     fan.name="Thrust fan "+(sign===1?"L":"R")+(index+1)
     fan.rotation.y=.235
     // Preserve circular fan mouths in the shallow drive housing.
