@@ -1,3 +1,4 @@
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 const data=`F-15|Eagle|Air superiority fighter|USA|8595ab|da3038|JASDF

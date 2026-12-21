@@ -1,0 +1,242 @@
+// Volkswagen T4 expedition van. The nose faces -X, driver side +Z.
+if(i===3504){
+ const cream=mat(0xfff9e5,.16,.27),yellow=mat(0xffc52c,.19,.34)
+ const trim=mat(0x29292a,.2,.52),rubber=mat(0x181719,.04,.59),black=mat(0x090a0d,.03,.57)
+ const rim=mat(0x61574b,.56,.48),chrome=mat(0xbec3c5,.75,.27),steel=mat(0x545659,.58,.4)
+ const amber=mat(0xf08015,.22,.2),red=mat(0xbb2219,.24,.25),lamp=mat(0xe2eff1,.46,.16)
+ const tint=mat(0x293c48,.41,.14),olive=mat(0x626439,.2,.43),wood=mat(0x966538,.14,.52)
+ const hide=mat(0x372922,.15,.55),line=mat(0x574a39,.14,.51)
+ const round=(g,c,x,y,z,w,h,d,r=.025)=>mesh(g,new RoundedBoxGeometry(w,h,d,3,r),c,x,y,z)
+ const hoop=(g,c,x,y,z,r,d)=>mesh(g,new T.TorusGeometry(r,d,12,64),c,x,y,z)
+ const plate=(g,c,pts,z,depth,r=.012)=>{
+  const sh=new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y)))
+  const geo=new T.ExtrudeGeometry(sh,{depth:depth-2*r,bevelSize:r,bevelThickness:r,bevelSegments:4})
+  return mesh(g,geo,c,0,0,z-depth/2+r)
+ }
+ const both=[-1,1],axles=[-1.25,1.27],wy=-.933
+ const wheel=(g,x,y,z,bike=false)=>{
+  const a=group(g,x,y,z)
+  if(bike)a.scale.setScalar(.45)
+  hoop(a,rubber,0,0,0,.304,.114)
+  cyl(a,rubber,0,0,0,.351,.279,'z')
+  const block=new T.BoxGeometry(.073,.042,.105)
+  for(let j=0;j<32;j++)for(let k=-1;k<=1;k++){
+   const q=group(a);q.rotation.z=(j+.32*(k===0))*pi/16
+   const tread=mesh(q,block,rubber,0,k?.39:.406,k*.091)
+   tread.rotation.x=-k*.23;tread.rotation.y=k?.27*k:-.3
+  }
+  for(const sign of both){
+   const face=group(a);face.scale.z=sign
+   hoop(face,rubber,0,0,.123,.293,.025)
+   hoop(face,bike?chrome:rim,0,0,.146,.228,.018)
+   cyl(face,bike?steel:rim,0,0,.142,.22,.024,'z')
+   for(let n=0;n<10;n++){
+    const q=group(face);q.rotation.z=n*pi/5
+    cyl(q,black,0,.168,.156,.035,.009,'z')
+    if(n%2===0)cyl(q,chrome,0,.082,.186,.012,.017,'z')
+   }
+   cyl(face,rim,0,0,.163,.107,.037,'z')
+   cyl(face,steel,0,0,.184,.058,.02,'z')
+  }
+ }
+ // Recessed wheel wells and full-width two-tone body.
+ const lower=[[-1.97,-.176],[-1.97,-.747]]
+ for(const x of axles)for(let j=0;j<=48;j++){
+  const a=pi*(1-j/48)
+  lower.push([x+.515*Math.cos(a),wy+.515*Math.sin(a)])
+ }
+ lower.push([1.96,-.758],[1.96,-.176])
+ plate(p,yellow,lower,0,1.96,.035)
+ round(p,trim,0,-.785,0,3.86,.245,1.45,.065)
+ for(const x of axles){
+  cyl(p,steel,x,wy,0,.066,1.95,'z')
+  ball(p,trim,x,wy,0,.16,.13,.19)
+  plate(p,trim,lower.slice(x<0?2:51,x<0?51:100),0,1.59)
+  for(const s of both)wheel(p,x,wy,s*.986)
+ }
+ cyl(p,steel,0,wy,0,.048,2.49,'x')
+ round(p,steel,.31,-.929,-.37,.88,.12,.41)
+ loop(p,steel,[[-1.26,-.95,.36],[.39,-.956,.46],[1.28,-.82,.49],[2.05,-.914,.52]],.043)
+ plate(p,cream,[[-1.975,-.118],[-1.92,-.052],[-1.56,.159],[-1.24,.18],[-.94,.099],[1.94,.099],[1.96,-.118]],0,1.954,.035)
+ plate(p,cream,[[-.28,.075],[-.242,.721],[1.716,.721],[1.849,.462],[1.92,.075]],0,1.902,.045)
+ round(p,cream,.498,.766,0,2.625,.134,1.895,.066)
+ // Cab interior, dashboard and laminated windscreen.
+ round(p,trim,-1.2,.144,0,.527,.113,1.824)
+ const glazing=new T.MeshPhysicalMaterial({color:0x97bbce,transparent:true,opacity:.28,roughness:.12,depthWrite:false,side:T.DoubleSide})
+ const screen=group(p,-1.101,.468,0);screen.rotation.z=-.795
+ round(screen,glazing,0,0,0,.027,.86,1.786,.013)
+ for(const y of [-.401,.401])round(screen,trim,0,y,0,.044,.036,1.795)
+ for(const s of both){
+  const side=group(p);side.scale.z=s
+  round(side,trim,-.475,.227,.483,.142,.575,.53,.063).rotation.z=-.115
+  round(side,trim,-.415,.56,.483,.148,.206,.365,.056)
+  rod(side,cream,[-1.412,.15,.933],[-.797,.775,.908],.053)
+  rod(side,trim,[-1.406,.18,.885],[-.813,.749,.875],.026)
+  rod(side,trim,[-.846,.706,.927],[-.246,.706,.942],.022)
+  rod(side,trim,[-1.34,.132,.955],[-.27,.132,.955],.023)
+  rod(side,trim,[-.296,.13,.949],[-.271,.701,.94],.025)
+  if(s<0)plate(side,glazing,[[-1.316,.152],[-.808,.69],[-.298,.69],[-.298,.152]],.944,.012,.003)
+  const wiper=group(side,-1.433,.207,.41)
+  rod(wiper,trim,[0,0,-.33],[-.006,.027,.29],.015)
+  rod(wiper,trim,[-.022,-.043,-.24],[0,.014,.065],.012)
+  round(side,trim,-.235,.026,.989,.056,.164,.044)
+  loop(side,line,[[-1.239,.109,.983],[-1.25,-.13,.987],[-1.23,-.286,.988]],.006)
+  for(const x of [-.212,.866])rod(side,line,[x,x>0?-.51:-.841,.986],[x,.104,.986],.005)
+  rod(side,line,[-.207,-.36,.984],[.865,-.36,.984],.007)
+  round(side,trim,-1.154,.276,1.136,.213,.188,.103,.047)
+  round(side,steel,-1.047,.276,1.136,.014,.145,.088)
+  rod(side,trim,[-1.201,.14,.943],[-1.17,.255,1.137],.031)
+  loop(side,trim,[[-.694,-.855,.862],[-.61,-.91,1.058],[.614,-.91,1.058],[.702,-.855,.862]],.037)
+  round(side,rubber,0,-.886,1.032,1.147,.034,.125)
+  // Inset cargo panels, asymmetric sliding window and round portholes.
+  for(const [x,w] of [[.328,1.01],[1.364,.855]]){
+   const window=s<0&&x<1
+   round(side,window?trim:0xc1bba9,x,.403,.953,w,.568,.021,.01)
+   round(side,window?tint:cream,x,.403,.965,w-.04,.524,.01)
+   if(window)round(side,trim,x,.403,.98,.025,.52,.018)
+  }
+  cyl(side,trim,1.399,.433,.976,.181,.037,'z')
+  cyl(side,tint,1.399,.433,.996,.149,.022,'z')
+  hoop(side,steel,1.399,.433,1.008,.147,.007)
+  for(const x of axles){
+   const f=group(side,x,wy,.969)
+   const band=[]
+   for(const r of [.571,.478])for(let j=0;j<=48;j++){
+    const a=pi*(r>.5?j:48-j)/48
+    band.push([r*Math.cos(a),r*Math.sin(a)])
+   }
+   plate(f,trim,band,.051,.166,.019)
+   for(let j=0;j<7;j++){
+    const a=.14+j*(pi-.28)/6
+    cyl(f,black,.533*Math.cos(a),.533*Math.sin(a),.14,.016,.016,'z')
+   }
+  }
+ }
+ // Front fascia, radiator, headlamps and brush guard.
+ round(p,trim,-2.009,-.613,0,.195,.238,2.046,.064)
+ round(p,trim,1.986,-.688,0,.202,.254,2.045,.054)
+ round(p,black,-2.014,-.257,0,.058,.187,1.09)
+ for(let j=0;j<4;j++)box(p,trim,-2.047,-.32+j*.045,0,.021,.016,1.078)
+ round(p,black,-2.014,-.446,0,.044,.075,.962)
+ round(p,trim,-1.615,.14,0,.103,.035,1.055,.014).rotation.z=.42
+ for(const s of both){
+  const a=group(p);a.scale.z=s
+  round(a,trim,-2.012,-.246,.724,.068,.211,.384)
+  round(a,lamp,-2.048,-.246,.714,.042,.165,.327,.018)
+  for(let j=0;j<8;j++)box(a,0xb6c4c2,-2.071,-.245,.57+j*.041,.004,.124,.005)
+  round(a,amber,-1.98,-.247,.933,.179,.197,.118)
+  round(a,black,-2.104,-.638,.749,.03,.096,.219)
+  round(a,lamp,-2.123,-.64,.749,.017,.057,.155)
+  cyl(a,rubber,-2.126,-.544,.268,.126,.12,'x')
+  cyl(a,chrome,-2.192,-.544,.268,.106,.023,'x')
+  ball(a,0xffdf62,-2.211,-.544,.268,.032,.093,.093)
+  round(a,red,1.98,-.351,.895,.077,.325,.169)
+  round(a,amber,1.999,-.311,.895,.064,.075,.171)
+  round(a,red,2.09,-.684,.826,.021,.067,.155)
+  hoop(a,chrome,2.014,-.848,.646,.048,.013).rotation.y=pi/2
+ }
+ loop(p,trim,[[-2.073,-.839,-.684],[-2.147,-.741,-.526],[-2.168,-.371,-.4],[-2.17,-.346,0],[-2.168,-.371,.4],[-2.147,-.741,.526],[-2.073,-.839,.684]],.039)
+ rod(p,trim,[-2.155,-.708,-.507],[-2.155,-.708,.507],.033)
+ round(p,steel,-2.064,-.815,0,.197,.147,.931,.046).rotation.z=.33
+ for(let j=-2;j<=2;j++)round(p,trim,-2.161,-.813,j*.159,.025,.086,.034)
+ const badge=(x,y,s)=>{
+  cyl(p,black,x,y,0,.098,.025,'x')
+  hoop(p,chrome,x+s*.015,y,0,.083,.009).rotation.y=pi/2
+  for(const path of [[[-.041,.063],[0,-.004],[.041,.063]],[[-.071,.026],[-.033,-.055],[0,.002],[.033,-.055],[.071,.026]]])
+   for(let j=1;j<path.length;j++)rod(p,chrome,...path.slice(j-1,j+1).map(([z,h])=>[x+s*.019,y+h,z]),.008)
+ }
+ badge(-2.07,-.25,-1)
+ round(p,trim,1.935,.405,0,.052,.582,1.738,.024).rotation.z=.23
+ round(p,tint,1.964,.407,0,.031,.515,1.65,.014).rotation.z=.23
+ rod(p,trim,[2.035,.143,.2],[1.996,.322,-.121],.015)
+ round(p,red,1.876,.718,0,.036,.052,.344)
+ badge(1.985,-.044,1)
+ round(p,trim,2.009,-.368,0,.048,.176,.626)
+ round(p,cream,2.036,-.379,0,.014,.123,.552)
+ loop(p,trim,[[-1.553,.011,-.944],[-1.488,.144,-.997],[-.957,.705,-.991],[-.945,.855,-.991]],.057)
+ round(p,trim,-.968,.913,-.991,.208,.15,.148,.04)
+ for(let j=-2;j<=2;j++)box(p,black,-1.074,.914+j*.02,-.99,.012,.009,.11)
+ // Open driver's window, helmet, raised goggles and a leather-gloved V sign.
+ const skin=mat(0xe9a576,.02,.53),suit=mat(0xeee4ce),glove=mat(0x49342b)
+ const driver=group(p,-.617,.444,.812);driver.rotation.y=-.63
+ ball(driver,suit,0,-.283,0,.226,.232,.144)
+ ball(driver,cream,0,.019,0,.219,.231,.191)
+ ball(driver,hide,0,-.011,.061,.201,.209,.155)
+ ball(driver,skin,0,-.021,.096,.174,.174,.151)
+ for(const s of both){
+  ball(driver,hide,s*.196,0,.03,.036,.111,.092)
+  ball(driver,black,s*.066,-.009,.235,.014,.02,.009)
+  ball(driver,cream,s*.062,-.004,.243,.004)
+  loop(driver,hide,[[s*.031,.03,.238],[s*.067,.045,.229],[s*.107,.032,.211]],.008)
+  ball(driver,hide,s*.085,.134,.159,.095,.064,.041)
+  ball(driver,chrome,s*.085,.134,.18,.08,.054,.029)
+  ball(driver,0x6e5941,s*.085,.133,.195,.069,.046,.024)
+  ball(driver,0xf4da9c,s*.075,.145,.216,.031,.008,.004)
+  rod(driver,wood,[s*.148,-.165,.108],[s*.092,-.357,.161],.021)
+ }
+ ball(driver,skin,0,-.043,.246,.019,.018,.017)
+ loop(driver,hide,[[-.062,-.078,.221],[0,-.104,.231],[.065,-.072,.225]],.006)
+ loop(p,suit,[[-.554,.261,.915],[-.448,.117,1.108],[-.373,.317,1.214]],.075)
+ const hand=group(p,-.351,.39,1.228);hand.rotation.y=-.51
+ ball(hand,glove,0,0,0,.072,.093,.05)
+ for(const s of both)loop(hand,glove,[[s*.022,.047,0],[s*.037,.108,0],[s*.064,.176,0]],.023)
+ for(const dx of [-.04,.006,.046])ball(hand,glove,dx,.002,.045,.024,.038,.022)
+ hoop(p,trim,-.938,.266,.496,.171,.016).rotation.y=pi/2
+ loop(p,suit,[[-.67,.227,.639],[-.747,.234,.424],[-.893,.372,.453]],.056)
+ ball(p,glove,-.925,.387,.45,.063)
+ // Rack, camping equipment and tie-downs.
+ for(const s of both){
+  rod(p,trim,[-.714,.929,s*.779],[1.794,.929,s*.779],.025)
+  for(const x of [-.488,.468,1.532])round(p,trim,x,.882,s*.745,.105,.132,.069)
+ }
+ for(let j=0;j<10;j++)rod(p,steel,[-.686+j*.27,.919,-.773],[-.686+j*.27,.919,.773],.017)
+ const pack=(x,y,z,w,h,d,c)=>{
+  round(p,c,x,y,z,w,h,d,.061)
+  for(const s of both)round(p,hide,x+w*.279*s,y,z,.025,h+.013,d+.012,.011)
+ }
+ pack(1.35,1.071,.263,.705,.234,.547,0x948358)
+ pack(1.354,1.301,.272,.65,.212,.386,olive)
+ pack(1.248,1.086,-.423,.773,.282,.386,0x777145)
+ pack(.399,1.065,-.531,.392,.215,.3,wood)
+ round(p,olive,-.29,1.137,-.51,.364,.39,.206)
+ round(p,olive,-.296,1.341,-.51,.176,.063,.069)
+ cyl(p,trim,-.416,1.344,-.503,.046,.034)
+ for(const s of both)rod(p,hide,[-.446,.984,-.51+s*.108],[-.141,1.291,-.51+s*.108],.011)
+ cyl(p,wood,.469,1.023,.736,.026,1.93,'x')
+ plate(p,steel,[[-.823,1.023],[-.75,.949],[-.483,.949],[-.483,1.101],[-.75,1.101]],.737,.04)
+ loop(p,steel,[[1.074,.862,.793],[1.124,1.026,.793],[1.079,1.205,.793]],.023)
+ for(const x of [-.29,.72,1.487])rod(p,hide,[x,.914,.755],[x,1.076,.755],.015)
+ // Olive minibike, with knobby tires, fork, engine fins and exhaust.
+ const moto=group(p,0,.952,0)
+ for(const x of [-.424,.619])wheel(moto,x,.196,0,true)
+ for(const s of both){
+  const z=s*.094
+  rod(moto,steel,[-.424,.196,z],[-.212,.676,z],.022)
+  rod(moto,olive,[-.336,.4,z],[-.24,.631,z],.031)
+  rod(moto,steel,[.619,.196,z],[.101,.193,z],.027)
+  rod(moto,trim,[.619,.196,z],[.514,.47,z],.024)
+  for(let j=0;j<8;j++)cyl(moto,chrome,.592-j*.01,.272+j*.021,z,.033,.01).rotation.z=.36
+  rod(moto,hide,[-.192,.602,z],[-.484,.01,s*.549],.012)
+  rod(moto,hide,[.531,.482,z],[.771,.01,s*.56],.012)
+  rod(moto,steel,[-.218,.643,0],[-.2,.758,s*.201],.015)
+  cyl(moto,trim,-.2,.758,s*.239,.024,.118,'z')
+  ball(moto,amber,-.331,.562,s*.113,.027)
+  ball(moto,0xbf8845,.005,.534,s*.131,.033,.033,.009)
+ }
+ for(const x of [-.424,.619])loop(moto,olive,Array.from({length:12},(_,j)=>[x+.235*Math.sin((j-5.5)*.176),.196+.235*Math.cos((j-5.5)*.176),0]),.025)
+ rod(moto,trim,[-.213,.567,0],[.041,.178,0],.042)
+ rod(moto,trim,[-.188,.484,0],[.704,.466,0],.037)
+ ball(moto,olive,.005,.523,0,.226,.122,.136)
+ round(moto,hide,.425,.537,0,.498,.118,.24,.057)
+ round(moto,olive,.36,.391,0,.226,.137,.185)
+ cyl(moto,chrome,.111,.247,0,.11,.22,'z')
+ cyl(moto,steel,.111,.247,0,.075,.232,'z')
+ for(let j=0;j<6;j++)box(moto,steel,-.039,.262+j*.026,0,.135,.014,.162)
+ cyl(moto,trim,-.313,.579,0,.094,.125,'x')
+ cyl(moto,chrome,-.383,.579,0,.082,.025,'x')
+ ball(moto,lamp,-.403,.579,0,.029,.067,.067)
+ loop(moto,steel,[[-.074,.302,-.056],[-.109,.194,-.137],[.166,.153,-.149],[.541,.33,-.152]],.019)
+ cyl(moto,chrome,.482,.342,-.156,.043,.376,'x').rotation.z=1.91
+ ball(moto,red,.75,.469,0,.044,.026,.049)
+ return p
+}
