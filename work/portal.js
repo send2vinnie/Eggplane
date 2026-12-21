@@ -4,12 +4,16 @@ if(i===3503){
  const onyx=mat(0x060912,.38,.12),alloy=mat(0x68768a,.66,.27)
  const light=color=>new T.MeshBasicMaterial({color,toneMapped:false})
  const ice=light(0xeaffff),red=light(0xff3044)
- // Elliptical paraboloid at the front, sampled densely at its vertex.
- const nose=Array.from({length:17},(_,k)=>{
-  const t=k/16
-  return [-2.38+.24*t*t,.098*t,.22*t,-.07+.015*t*t]
+ // A single rounded profile runs from the pole to the forward shoulder.
+ // Quadratic spacing in X gives even sampling around the tightest bend.
+ const noseSteps=32
+ const heightSlope=t=>.19+.088*t-.011*t*t
+ const widthSlope=t=>.515-.045*t*t
+ const nose=Array.from({length:noseSteps+1},(_,k)=>{
+  const t=k/noseSteps
+  return [-2.38+.86*t*t,t*heightSlope(t),t*widthSlope(t),-.07+.06*t*t]
  })
- const bodyRows=[...nose,[-1.52,.267,.47,-.01],[-.81,.387,.607,.048],[-.12,.419,.696,.103],[.42,.374,.708,.151],[.99,.247,.62,.175],[1.51,.111,.441,.141],[1.84,.032,.234,.106],[1.92,.012,.06,.1]]
+ const bodyRows=[...nose,[-.81,.387,.607,.048],[-.12,.419,.696,.103],[.42,.374,.708,.151],[.99,.247,.62,.175],[1.51,.111,.441,.141],[1.84,.032,.234,.106],[1.92,.012,.06,.1]]
  const landed=edition==="PTL-L"
  // The middle half of the hull UV wraps over the entire canopy.
  const finish=mat(0xffffff,.26,.2)
@@ -24,18 +28,32 @@ if(i===3503){
  surface.colorSpace=T.NoColorSpace
  finish.roughnessMap=finish.metalnessMap=surface
  finish.clearcoatRoughnessMap=surface
- const shell=hull(p,finish,bodyRows,128,36)
+ const shell=hull(p,finish,bodyRows,128,36,'aft')
+ // Set the exact pole tangent and smooth the highlight across the UV seam.
+ const {position,normal}=shell.geometry.attributes
+ const surfaceNormal=new T.Vector3()
+ for(let k=0;k<4*noseSteps;k++){
+  const t=k/(4*noseSteps),x=-2.38+.86*t*t
+  const h=heightSlope(t),w=widthSlope(t)
+  const dh=.19+.176*t-.033*t*t,dw=.515-.135*t*t
+  for(let j=0;j<=128;j++){
+   const id=k*129+j,c=Math.cos(pi*j/64),s=Math.sin(pi*j/64)
+   position.setXYZ(id,x,-.07+.06*t*t-t*h*c,t*w*s)
+   surfaceNormal.set(w*c*(.12*t-dh*c)-h*dw*s*s,-1.72*t*w*c,1.72*t*h*s).normalize()
+   normal.setXYZ(id,...surfaceNormal.toArray())
+  }
+ }
  // Follow the cap in both directions, with a convex white lens.
  const lensPoints=[],lensFaces=[]
  for(let k=-64;k<=64;k++){
   const t=k/64,u=t*t
   const x=-2.38+.42*u
-  const {w,cy}=hullAt(bodyRows,x)
+  const q=Math.sqrt(.42/.86)*Math.abs(t),w=q*widthSlope(q),cy=-.07+.06*q*q
   for(let j=0;j<=12;j++){
    const v=j/6-1,dy=.021*v*(1-u)**2
-   const dome=.003+.006*(1-v*v)*(1-u)
-   const dx=.24*(dy/.098)**2-dome
-   lensPoints.push(x+dx,cy+.0625*dx+dy,Math.sign(k)*(w+.004*Math.sin(pi*t*t)))
+   const dome=(.001+.003*(1-v*v))*(1-u)
+   const dx=.86*(dy/heightSlope(q))**2-dome
+   lensPoints.push(x+dx,cy+.06/.86*dx+dy,Math.sign(k)*(w+.004*Math.sin(pi*t*t)))
    const id=(k+64)*13+j
    if(k>-64&&j)lensFaces.push(id-14,id-13,id,id-14,id,id-1)
   }
