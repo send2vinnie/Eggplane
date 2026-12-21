@@ -64,13 +64,13 @@ if(i===3503){
     const aft=blade?lip(s):outlet(s)
     let x=mix(a,mix(aft,b,step(s,blade?1.48:1.39,blade?2.04:1.62)),t)
     const span=blade?s-.337*(1.38-x)*step(s,1.16,2.22):s
-    let y=r*(blade?v:Math.sign(v)*Math.abs(v)**.29)*(1.21-.54*t),z=span
+    let y=r*(blade ? .39*v : Math.sign(v)*Math.abs(v)**.29)*(1.21-.54*t),z=span
     // Keep the top of the drive inside the lower blade.
     if(!blade){
      if(y>0)y*=.65
      const rear=step(t,.71,1)
      // Full, rounded underside behind the intake fans.
-     if(y<0)y*=1+1.06*step(t,.32,.81)*step(s,.08,.46)*(1-step(s,1.15,1.57))
+     if(y<0)y*=1+.32*step(t,.32,.81)*step(s,.08,.46)*(1-step(s,1.15,1.57))
      y*=1-.15*rear
      x+=.092*rear*step(-y,.097,.21)*(1-step(s,1.27,1.58))
      y+=inset(s)*rear+fairing(s)*step(x,.35,.67)
@@ -121,12 +121,16 @@ if(i===3503){
    loft(wing,[[0,-1.22,1.82,.021],[.125,-.31,1.71,.099],[.26,-.064,1.605,.132],[.46,.067,1.51,.138],[.76,.164,1.415,.112],[1.48,.305,1.38,.058],[2.04,.40,1.392,.036],[2.164,.448,1.382,.025],[2.21,.525,1.33,.016],[2.224,.622,1.255,.005]],wingAlloy,true)
    if(up>0)continue
    // The drive housings tuck under the inner halves of the lower blades.
-   const drive=group(wing,0,-.149,0)
+   const driveDepth=.64
+   const drive=group(wing,0,-.149*driveDepth,0)
+   drive.scale.y=driveDepth
    loft(drive,[[.01,-.242,1.56,.13],[.29,.006,1.515,.17],[.53,.054,1.475,.202],[1.05,.179,1.478,.216],[1.39,.261,1.482,.186],[1.51,.47,1.221,.094],[1.61,.77,1.055,.015]],carbon)
    for(const [index,s] of [.48,.847,1.214].entries()){
     const fan=group(drive,.24*s-.045,-.026,s)
     fan.name="Thrust fan "+(sign===1?"L":"R")+(index+1)
     fan.rotation.y=.235
+    // Preserve circular fan mouths in the shallow drive housing.
+    fan.scale.set(1,.78/driveDepth,.78)
     cyl(fan,carbon,.088,0,0,.129,.186,"x")
     mesh(fan,new T.TorusGeometry(.117,.014,10,48),carbon,-.041,0,0).rotation.y=pi/2
     mesh(fan,new T.TorusGeometry(.105,.004,8,48),alloy,-.044,0,0).rotation.y=pi/2
@@ -149,7 +153,7 @@ if(i===3503){
     const bend=Math.exp(-((u-.166)**2)/.014)
     const y=inset(s)+fairing(s)-.033-.031*bend+.048*(1-step(u,0,.18))
     const cap=Math.min(1,u/.112,(1-u)/.053)
-    const width=(.079+.024*bend-.021*u)*Math.sqrt(cap*(2-cap))
+    const width=(.068+.014*bend-.016*u)*Math.sqrt(cap*(2-cap))
     for(let k=0;k<count;k++){
      const [v,d]=profile[k]
      slot.push(outlet(s)+d,y+width*v,z)
@@ -171,8 +175,8 @@ if(i===3503){
      const start=3*(j*count+5)
      center.push(slot.slice(start,start+3))
     }
-    for(const r of [.064,.092,.135,.19]){
-     const glow=new T.MeshBasicMaterial({color:0x439aff,transparent:true,opacity:.015/r,depthWrite:false,blending:T.AdditiveBlending})
+    for(const r of [.05,.074,.105,.146]){
+     const glow=new T.MeshBasicMaterial({color:0x439aff,transparent:true,opacity:.011/r,depthWrite:false,blending:T.AdditiveBlending})
      loop(drive,glow,center,r)
     }
    }
