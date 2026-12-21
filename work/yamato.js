@@ -8,9 +8,9 @@ if(i===2199){
  plating.map=paint((c,w,h)=>{
   let seed=2199
   const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
-  for(let j=0;j<16;j++){
+  for(let j=0;j<8;j++){
    const y=j*128
-   c.fillStyle=j>=3&&j<13?'#788595':'#b63c31';c.fillRect(0,y,w,129)
+   c.fillStyle=j<5?'#788595':'#b63c31';c.fillRect(0,y,w,129)
    for(let x=-75*(j%2);x<w;x+=184){
     c.fillStyle='rgba(5,10,21,'+rnd()*.12+')';c.fillRect(x,y,184,128)
     c.strokeStyle='#111623df';c.lineWidth=3;c.strokeRect(x,y,184,128)
@@ -20,7 +20,7 @@ if(i===2199){
    }
   }
   for(let j=0;j<85000;j++){c.fillStyle=j%2?'#ffffff0d':'#06081612';c.fillRect(rnd()*w,rnd()*h,2+rnd()*5,2)}
- },2048,2048)
+ },2048,1024)
  // Continuous swept shell. The upper edge of the mouth projects past the lower jaw.
  const sweep=(x,t)=>x-.114*t*Math.exp(-Math.pow((x+1.9)/.39,2))
  const shell=hull(p,plating,rows,128,84,'aft'),geo=shell.geometry,pos=geo.attributes.position
@@ -79,11 +79,6 @@ if(i===2199){
   const px=sweep(x,t)+(k.x-sweep(x,-1))*blend
   const py=pos.getY(j)+(k.y-q.cy+q.h)*blend
   pos.setXYZ(j,px,py,pos.getZ(j)*(1+.29*blend*Math.sin(pi*f)))
-  // Keep the armour belt near a common height across the changing sections.
-  const v=uv.getY(j),edgeV=3/16,base=Math.min(.49,Math.max(.01,Math.acos(T.MathUtils.clamp((q.cy+.306)/q.h,-.98,.98))/(2*pi)))
-  const u=Math.min(v,1-v)
-  const mapped=u<base?u*edgeV/base:edgeV+(u-base)*(.5-edgeV)/(.5-base)
-  uv.setY(j,v<.5?mapped:1-mapped)
   if(j%129===128)wrapFrame(x,q,j-128)
  }
  // Fair the bow across and along the frames. Pin the cannon aperture,
@@ -132,21 +127,20 @@ if(i===2199){
  },2048,768)
  // Replace the central triangles with timber, reusing the exact shell
  // positions. This keeps the recessed floor joined through the bow lift.
- const first=frames[0],last=frames.at(-1),keep=[],wood=[],pts=[],tex=[]
+ const first=frames[0],last=frames.at(-1),keep=[],wood=[],pts=[]
  const indices=geo.index.array
  for(let i=0;i<indices.length;i+=3){
   const tri=[indices[i],indices[i+1],indices[i+2]]
   if(tri.every(k=>k>=first&&k<last+129&&k%129>=57&&k%129<=71)){
    for(const k of tri){
     const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k)
-    wood.push(pts.length/3);pts.push(x,y,z);tex.push((x+2)/3.55,.5+z/1.6)
+    wood.push(pts.length/3);pts.push(x,y,z)
    }
   }else keep.push(...tri)
  }
  geo.setIndex(keep)
  const timber=new T.BufferGeometry()
  timber.setAttribute('position',new T.Float32BufferAttribute(pts,3))
- timber.setAttribute('uv',new T.Float32BufferAttribute(tex,2))
  timber.setIndex(wood);timber.computeVertexNormals()
  mesh(p,timber,deckPaint,0,0,0)
  for(const j of [54,74]){
@@ -377,6 +371,19 @@ if(i===2199){
   }
   if(moved){a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()}
  })
+ // Project only after the final bow lift and rake. Both flanks share
+ // the same stations and waterline, independent of the local hull radius.
+ const station=x=>(x+2.96)/4.72
+ for(let j=0;j<pos.count;j++){
+  uv.setXY(j,station(pos.getX(j)),3/8+(pos.getY(j)+.306)/(8*.33))
+ }
+ // Project planks in plan so the butt joints stay square on the raised bow.
+ const boards=timber.attributes.position
+ const grain=new T.BufferAttribute(new Float32Array(boards.count*2),2)
+ for(let j=0;j<boards.count;j++){
+  grain.setXY(j,station(boards.getX(j)),.5+boards.getZ(j)/1.6)
+ }
+ timber.setAttribute('uv',grain)
  const ship=group(p,0,-.035,0)
  for(const child of [...p.children])if(child!==ship)ship.add(child)
  ship.scale.set(1.12,.874,.91)
