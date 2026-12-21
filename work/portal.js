@@ -53,7 +53,7 @@ if(i===3503){
   const upper=blade&&parent.rotation.x<0
   const path=new T.CatmullRomCurve3(rows.map(([s,a,b])=>new T.Vector3(s,a,b)))
   const depth=new T.CatmullRomCurve3(rows.map(([s,,,h])=>new T.Vector3(s,h,0)))
-  const points=[],faces=[],n=64,m=96
+  const points=[],faces=[],n=blade?192:64,m=96
   path.curveType=depth.curveType='catmullrom'
   path.tension=depth.tension=.32
   for(let k=0;k<=m;k++){
@@ -78,14 +78,18 @@ if(i===3503){
      // Tuck the inner drive shoulder beneath the tapered tail.
      z-=.105*(1-step(s,0,.43))*rear
     }
-    if(blade){
-     // Draw the two leading edges into a shared, knife-thin chine.
+    if(blade&&s<.73){
+     // Both blades start on the same curved equator of the spindle.
+     // Ease back into the original foil before the fan housings end.
+     const {w,cy}=hullAt(bodyRows,x)
      const angle=-parent.rotation.x,cs=Math.cos(angle),sn=Math.sin(angle)
-     const root=1-step(s,0,.73)
-     const beam=.361-.469*step(x,1.03,1.818)-.196*(1-step(x,-1.24,-.22))
-     const offset=root*beam*Math.exp(-3.35*s)
-     y-=sn*offset
-     z+=cs*offset
+     const weight=1-step(s,0,.73)
+     const rise=(cy-.096)*weight
+     // Seat the seam just inside the faceted hull to avoid hairline gaps.
+     const reach=(w-.381-.001)*weight*Math.exp(-1.45*s)
+     y*=1-Math.exp(-6*s)
+     y+=cs*rise-sn*reach
+     z+=sn*rise+cs*reach
     }
     // Shorter upper wings share the unchanged root up to the shoulder.
     if(upper)z-=.29*step(span,.73,2.224)
@@ -94,7 +98,16 @@ if(i===3503){
     if(k)faces.push(u-n,u,l,l,l-n,u-n)
    }
   }
-  for(let j=1;j<n-1;j++)faces.push(0,j,j+1,m*n,m*n+j+1,m*n+j)
+  // The two surfaces coincide along the curved root. A flat triangle
+  // fan here would cut across the fuselage. Share the edge instead.
+  if(blade)for(let j=0;j<6*n;j++){
+   const id=faces[j]
+   if(id<n&&id>n/2)faces[j]=n-id
+  }
+  for(let j=1;j<n-1;j++){
+   if(!blade)faces.push(0,j,j+1)
+   faces.push(m*n,m*n+j+1,m*n+j)
+  }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(points,3))
   g.setIndex(faces);g.computeVertexNormals()
