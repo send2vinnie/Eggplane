@@ -20,8 +20,33 @@ if(i===3503){
  finish.roughnessMap=finish.metalnessMap=surface
  finish.clearcoatRoughnessMap=surface
  const shell=hull(p,finish,bodyRows,128,36)
- ball(p,ice,-2.364,-.068,0,.027,.009,.031)
+ // Follow the widest part of each nose section with a flush, tapered lens.
+ const lensPoints=[],lensFaces=[]
+ for(let k=-48;k<=48;k++){
+  const u=Math.abs(k)/48,x=-2.38+.42*u
+  const {w,cy}=hullAt(bodyRows,x)
+  const h=.014*(1-u)**1.65
+  for(const edge of [-1,1]){
+   lensPoints.push(x-.003,cy+edge*h,Math.sign(k)*(w+.002))
+  }
+  const j=2*(k+48)
+  if(j)lensFaces.push(j-2,j-1,j,j,j-1,j+1)
+ }
+ const lamp=new T.BufferGeometry()
+ lamp.setAttribute('position',new T.Float32BufferAttribute(lensPoints,3))
+ lamp.setIndex(lensFaces)
+ ice.side=T.DoubleSide
+ mesh(p,lamp,ice,0,0,0)
+ for(const r of [.025,.045,.078]){
+  const halo=new T.MeshBasicMaterial({color:0xe6faff,transparent:true,opacity:.005/r,blending:T.AdditiveBlending,depthWrite:false})
+  ball(p,halo,-2.366,-.069,0,r,r*.58,r*1.3)
+ }
  const mix=T.MathUtils.lerp,step=T.MathUtils.smoothstep
+ // Use the same trailing curve for the alloy lip, drive and inset exhaust.
+ const lip=s=>1.38+.438*Math.exp(-3.37*s)
+ const outlet=s=>lip(s)-.06-.048*step(s,1.24,1.55)
+ const fairing=s=>.122*step(s,1.32,1.61)
+ const inset=s=>.038+.018*(1-step(s,0,.52))
  // Closed elliptical sections in the plane normal to each diagonal span.
  // Span, leading and trailing stations, half depth.
  function loft(parent,rows,material,blade=false){
@@ -35,16 +60,28 @@ if(i===3503){
    for(let j=0;j<n;j++){
     const angle=2*pi*j/n,t=.5-.5*Math.cos(angle)
     const v=Math.sin(angle)
-    const x=mix(a,b,t)
+    const aft=blade?lip(s):outlet(s)
+    let x=mix(a,mix(aft,b,step(s,blade?1.48:1.39,blade?2.04:1.62)),t)
     const span=blade?s-.337*(1.38-x)*step(s,1.16,2.22):s
     let y=r*(blade?v:Math.sign(v)*Math.abs(v)**.29)*(1.21-.54*t),z=span
     // Keep the top of the drive inside the lower blade.
-    if(!blade&&y>0)y*=.65
+    if(!blade){
+     if(y>0)y*=.65
+     const rear=step(t,.71,1)
+     // Full, rounded underside behind the intake fans.
+     if(y<0)y*=1+1.06*step(t,.32,.81)*step(s,.08,.46)*(1-step(s,1.15,1.57))
+     y*=1-.15*rear
+     x+=.092*rear*step(-y,.097,.21)*(1-step(s,1.27,1.58))
+     y+=inset(s)*rear+fairing(s)*step(x,.35,.67)
+     y=Math.min(y,.133)
+     // Tuck the inner drive shoulder beneath the tapered tail.
+     z-=.105*(1-step(s,0,.43))*rear
+    }
     if(blade){
      // Draw the two leading edges into a shared, knife-thin chine.
      const angle=-parent.rotation.x,cs=Math.cos(angle),sn=Math.sin(angle)
      const root=1-step(s,0,.73)
-     const beam=.361-.224*step(x,1.03,1.86)-.196*(1-step(x,-1.24,-.22))
+     const beam=.361-.469*step(x,1.03,1.818)-.196*(1-step(x,-1.24,-.22))
      const offset=root*beam*Math.exp(-3.35*s)
      y-=sn*offset
      z+=cs*offset
@@ -69,7 +106,7 @@ if(i===3503){
    if(up>0)continue
    // The drive housings tuck under the inner halves of the lower blades.
    const drive=group(wing,0,-.149,0)
-   loft(drive,[[.01,-.242,1.56,.13],[.29,.006,1.515,.17],[.53,.054,1.475,.202],[1.05,.179,1.478,.216],[1.39,.261,1.482,.186],[1.54,.403,1.44,.109],[1.62,.77,1.212,.022]],carbon)
+   loft(drive,[[.01,-.242,1.56,.13],[.29,.006,1.515,.17],[.53,.054,1.475,.202],[1.05,.179,1.478,.216],[1.39,.261,1.482,.186],[1.51,.47,1.221,.094],[1.61,.77,1.055,.015]],carbon)
    for(const [index,s] of [.48,.847,1.214].entries()){
     const fan=group(drive,.24*s-.045,-.026,s)
     fan.name="Thrust fan "+(sign===1?"L":"R")+(index+1)
@@ -85,15 +122,54 @@ if(i===3503){
     }
     ball(fan,0xa5abb7,-.045,0,0,.036,.034,.034)
    }
-   if(landed)continue
-   const strip=[[1.53,0,.28],[1.49,0,.61],[1.493,0,1.02],[1.496,0,1.386]]
-   loop(drive,ice,strip,.037)
-   for(const r of [.052,.077,.113,.16]){
-    const glow=new T.MeshBasicMaterial({color:0x469dff,transparent:true,opacity:.018/r,depthWrite:false,blending:T.AdditiveBlending})
-    loop(drive,glow,strip,r)
+   // A curved slot with a flared throat and a round outboard end.
+   // Each section spans the dark lip, the recessed emitter and the far lip.
+   const slot=[],tri=[],colors=[],steps=64
+   const profile=[[-1,-.033],[-.86,.019],[-.68,.033],[-.6,.026],[-.52,.019],[0,.016],[.52,.019],[.6,.026],[.68,.033],[.86,.019],[1,-.033]]
+   const count=profile.length
+   for(let j=0;j<=steps;j++){
+    const u=(1-Math.cos(pi*j/steps))/2,s=.195+1.16*u
+    const z=s-.105*(1-step(s,0,.43))
+    const bend=Math.exp(-((u-.166)**2)/.014)
+    const y=inset(s)+fairing(s)-.033-.031*bend+.048*(1-step(u,0,.18))
+    const cap=Math.min(1,u/.112,(1-u)/.053)
+    const width=(.079+.024*bend-.021*u)*Math.sqrt(cap*(2-cap))
+    for(let k=0;k<count;k++){
+     const [v,d]=profile[k]
+     slot.push(outlet(s)+d,y+width*v,z)
+     const color=new T.Color(landed||Math.abs(v)>.6?0x081120:Math.abs(v)>.52?0x509cff:0xf2fcff)
+     if(!landed&&Math.abs(v)<=.6)color.lerp(new T.Color(0x82baff),step(u,.72,1)*.78)
+     colors.push(color.r,color.g,color.b)
+     const n=j*count+k
+     if(k&&j)tri.push(n-count-1,n-count,n,n-count-1,n,n-1)
+    }
+   }
+   const nozzle=new T.BufferGeometry()
+   nozzle.setAttribute('position',new T.Float32BufferAttribute(slot,3))
+   nozzle.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+   nozzle.setIndex(tri);nozzle.computeVertexNormals()
+   mesh(drive,nozzle,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}),0,0,0)
+   if(!landed){
+    const center=[]
+    for(let j=7;j<=56;j+=2){
+     const start=3*(j*count+5)
+     center.push(slot.slice(start,start+3))
+    }
+    for(const r of [.064,.092,.135,.19]){
+     const glow=new T.MeshBasicMaterial({color:0x439aff,transparent:true,opacity:.015/r,depthWrite:false,blending:T.AdditiveBlending})
+     loop(drive,glow,center,r)
+    }
    }
   }
-  if(!landed)loop(side,red,[[1.923,.1,0],[1.871,.108,.226],[1.736,.119,.337],[1.658,.124,.39]],.014)
+  // Wrap the light around the spindle up to the shared wing junction.
+  const lens=Array.from({length:17},(_,j)=>{
+   const x=1.92-.124*j/16
+   const {w,cy}=hullAt(bodyRows,x)
+   return [x+.005,cy-.004,w]
+  })
+  lens.unshift([1.927,.096,0])
+  loop(side,landed?onyx:red,lens,.014)
+  if(!landed)loop(side,new T.MeshBasicMaterial({color:0xff1125,transparent:true,opacity:.21,depthWrite:false,blending:T.AdditiveBlending}),lens,.032)
  }
  const frame=group(p)
  for(const child of [...p.children])if(child!==frame)frame.add(child)
