@@ -6,15 +6,19 @@ if(i===3503){
  const ice=light(0xeaffff),red=light(0xff3044)
  const bodyRows=[[-2.38,.004,.008,-.07],[-2.14,.098,.22,-.055],[-1.52,.267,.47,-.01],[-.81,.387,.607,.048],[-.12,.419,.696,.103],[.42,.374,.708,.151],[.99,.247,.62,.175],[1.51,.111,.441,.141],[1.84,.032,.234,.106],[1.92,.012,.06,.1]]
  const landed=edition==="PTL-L"
- // The pearl crown narrows into a continuous black glass ribbon.
+ // The middle half of the hull UV wraps over the entire canopy.
  const finish=mat(0xffffff,.26,.2)
- finish.map=paint((c,w,h)=>{
-  c.fillStyle='#11141c';c.fillRect(0,0,w,h)
-  c.fillStyle='#050812';c.fillRect(0,h*.25,w,h*.5)
-  c.fillStyle='#f1f4fa';c.beginPath()
-  c.moveTo(0,.27*h);c.bezierCurveTo(.23*w,.42*h,.76*w,.41*h,w,.28*h)
-  c.lineTo(w,.72*h);c.bezierCurveTo(.76*w,.59*h,.23*w,.58*h,0,.73*h);c.fill()
- },1024,512)
+ const bands=(belly,canopy)=>paint((c,w,h)=>{
+  c.fillStyle=belly;c.fillRect(0,0,w,h)
+  c.fillStyle=canopy;c.fillRect(0,h/4,w,h/2)
+ },16,256)
+ finish.map=bands('#11141c','#020305')
+ // Green controls roughness, blue controls metalness. Keep the lower
+ // shell unchanged and let the glass reflect the environment directly.
+ const surface=bands('#ffffff','#ff6000')
+ surface.colorSpace=T.NoColorSpace
+ finish.roughnessMap=finish.metalnessMap=surface
+ finish.clearcoatRoughnessMap=surface
  const shell=hull(p,finish,bodyRows,128,36)
  ball(p,ice,-2.364,-.068,0,.027,.009,.031)
  const mix=T.MathUtils.lerp,step=T.MathUtils.smoothstep
