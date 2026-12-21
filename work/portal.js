@@ -84,6 +84,8 @@ if(i===3503){
      const shift=(leading+round-a)*(1-step(t,0,.67))
      x+=shift
      z+=.337*shift*step(s,1.16,2.22)
+     // Reduce chord around the trailing edge, easing into the fitted root.
+     x+=.17*(1.38-x)*(1-Math.exp(-s/.22))
     }
     // Keep the top of the drive inside the lower blade.
     if(!blade){
@@ -144,12 +146,12 @@ if(i===3503){
    drive.scale.y=driveDepth
    // Set the drive face behind the alloy leading edge. Keep the three
    // fan rims aligned with its sweep as the blade narrows toward the tip.
-   const face=s=>.24*s+.103
-   loft(drive,[[.01,-.046,1.56,.13],[.29,face(.29),1.515,.17],[.53,face(.53),1.475,.202],[1.05,face(1.05),1.478,.216],[1.39,face(1.39),1.482,.186],[1.51,.47,1.221,.094],[1.61,.77,1.055,.015]],carbon)
+   const face=s=>.205*s+.308
+   loft(drive,[[.01,.073,1.56,.13],[.29,face(.29),1.515,.17],[.53,face(.53),1.475,.202],[1.05,face(1.05),1.478,.216],[1.39,face(1.39),1.482,.186],[1.51,.635,1.221,.094],[1.61,.869,1.055,.015]],carbon)
    for(const [index,s] of [.437,.78,1.123].entries()){
     const fan=group(drive,face(s)+.024,-.026,s)
     fan.name="Thrust fan "+(sign===1?"L":"R")+(index+1)
-    fan.rotation.y=.235
+    fan.rotation.y=Math.atan(.205)
     // Preserve circular fan mouths in the shallow drive housing.
     fan.scale.set(1,.78/driveDepth,.78)
     cyl(fan,carbon,.088,0,0,.129,.186,"x")
