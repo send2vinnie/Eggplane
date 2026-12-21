@@ -53,7 +53,7 @@ if(i===3503){
   const upper=blade&&parent.rotation.x<0
   const path=new T.CatmullRomCurve3(rows.map(([s,a,b])=>new T.Vector3(s,a,b)))
   const depth=new T.CatmullRomCurve3(rows.map(([s,,,h])=>new T.Vector3(s,h,0)))
-  const points=[],faces=[],n=blade?192:64,m=96
+  const points=[],faces=[],n=blade?192:64,m=blade?144:96
   path.curveType=depth.curveType='catmullrom'
   path.tension=depth.tension=.32
   for(let k=0;k<=m;k++){
@@ -65,6 +65,18 @@ if(i===3503){
     let x=mix(a,mix(aft,b,step(s,blade?1.48:1.39,blade?2.04:1.62)),t)
     const span=blade?s-.337*(1.38-x)*step(s,1.16,2.22):s
     let y=r*(blade ? .39*v : Math.sign(v)*Math.abs(v)**.29)*(1.21-.54*t),z=span
+    // Sweep in physical span so the canted tip and shorter upper blade
+    // cannot introduce a kink between the original loft stations.
+    if(upper)z-=.29*step(span,.73,2.224)
+    if(blade){
+     const run=z/(upper?1.61:1.88)
+     const leading=-.54+.57*(1-Math.exp(-10*run))+.35*run
+     const corner=T.MathUtils.clamp((s-2.04)/.184,0,1)
+     const round=.21*(1-Math.sqrt(1-corner*corner))
+     const shift=(leading+round-a)*(1-step(t,0,.67))
+     x+=shift
+     z+=.337*shift*step(s,1.16,2.22)
+    }
     // Keep the top of the drive inside the lower blade.
     if(!blade){
      if(y>0)y*=.65
@@ -91,8 +103,6 @@ if(i===3503){
      y+=cs*rise-sn*reach
      z+=sn*rise+cs*reach
     }
-    // Shorter upper wings share the unchanged root up to the shoulder.
-    if(upper)z-=.29*step(span,.73,2.224)
     points.push(x,y,z)
     const u=k*n+j,l=k*n+(j+1)%n
     if(k)faces.push(u-n,u,l,l,l-n,u-n)
