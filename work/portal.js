@@ -50,6 +50,7 @@ if(i===3503){
  // Closed elliptical sections in the plane normal to each diagonal span.
  // Span, leading and trailing stations, half depth.
  function loft(parent,rows,material,blade=false){
+  const upper=blade&&parent.rotation.x<0
   const path=new T.CatmullRomCurve3(rows.map(([s,a,b])=>new T.Vector3(s,a,b)))
   const depth=new T.CatmullRomCurve3(rows.map(([s,,,h])=>new T.Vector3(s,h,0)))
   const points=[],faces=[],n=64,m=96
@@ -86,6 +87,8 @@ if(i===3503){
      y-=sn*offset
      z+=cs*offset
     }
+    // Shorter upper wings share the unchanged root up to the shoulder.
+    if(upper)z-=.29*step(span,.73,2.224)
     points.push(x,y,z)
     const u=k*n+j,l=k*n+(j+1)%n
     if(k)faces.push(u-n,u,l,l,l-n,u-n)
