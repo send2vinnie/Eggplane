@@ -1,3 +1,4 @@
+import {TessellateModifier} from 'three/examples/jsm/modifiers/TessellateModifier.js'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'

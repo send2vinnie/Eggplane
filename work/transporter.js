@@ -14,9 +14,15 @@ if(i===3504){
   return mesh(g,geo,c,0,0,z-depth/2+r)
  }
  const both=[-1,1],axles=[-1.25,1.27],wy=-.933
+ const wheels=new WeakSet()
  const wheel=(g,x,y,z,bike=false)=>{
   const a=group(g,x,y,z)
   if(bike)a.scale.setScalar(.45)
+  else{
+   a.userData.wheel=true
+   a.position.set(x*.921,-.902,z*1.08)
+   a.scale.set(1.073,1.073,1.24)
+  }
   hoop(a,rubber,0,0,0,.304,.114)
   cyl(a,rubber,0,0,0,.351,.279,'z')
   const block=new T.BoxGeometry(.073,.042,.105)
@@ -101,14 +107,14 @@ if(i===3504){
   for(const x of axles){
    const f=group(side,x,wy,.969)
    const band=[]
-   for(const r of [.571,.478])for(let j=0;j<=48;j++){
+   for(const r of [.611,.497])for(let j=0;j<=48;j++){
     const a=pi*(r>.5?j:48-j)/48
     band.push([r*Math.cos(a),r*Math.sin(a)])
    }
-   plate(f,trim,band,.051,.166,.019)
+   plate(f,trim,band,.084,.234,.031)
    for(let j=0;j<7;j++){
     const a=.14+j*(pi-.28)/6
-    cyl(f,black,.533*Math.cos(a),.533*Math.sin(a),.14,.016,.016,'z')
+    cyl(f,black,.56*Math.cos(a),.56*Math.sin(a),.207,.016,.016,'z')
    }
   }
  }
@@ -158,7 +164,7 @@ if(i===3504){
  for(let j=-2;j<=2;j++)box(p,black,-1.074,.914+j*.02,-.99,.012,.009,.11)
  // Open driver's window, helmet, raised goggles and a leather-gloved V sign.
  const skin=mat(0xe9a576,.02,.53),suit=mat(0xeee4ce),glove=mat(0x49342b)
- const driver=group(p,-.617,.444,.812);driver.rotation.y=-.63
+ const driver=group(p,-.617,.444,.812);driver.scale.setScalar(1.08);driver.rotation.y=-.63
  ball(driver,suit,0,-.283,0,.226,.232,.144)
  ball(driver,cream,0,.019,0,.219,.231,.191)
  ball(driver,hide,0,-.011,.061,.201,.209,.155)
@@ -184,10 +190,47 @@ if(i===3504){
  hoop(p,trim,-.938,.266,.496,.171,.016).rotation.y=pi/2
  loop(p,suit,[[-.67,.227,.639],[-.747,.234,.424],[-.893,.372,.453]],.056)
  ball(p,glove,-.925,.387,.45,.063)
+ // Bend the assembled panels together so glazing, lamps and trim follow the coachwork.
+ // Keep wheels circular and roof cargo rigid.
+ const curve=(x,y,z,out)=>{
+  const hood=Math.max(0,-x-1.05) * Math.max(0,1-Math.abs(y-.04)*1.4)
+  const h=Math.max(0,y+.08),corner=Math.min(1,Math.abs(z))
+  const end=Math.max(0,Math.abs(x)-1.27)
+  const crown=Math.max(0,y-.15)
+  return out.set(
+   x*(.969-.059*y*y)-Math.sign(x)*end*end*.24*corner**4,
+   y*1.075+.064+.064*hood*(1-corner**2)-crown*(.115*corner**4+.053*(x-.45)**2),
+   z*(1.136-.087*y*y-.15*h*h-.18*end*end))
+ }
+ const refine=new TessellateModifier(.135,12)
+ p.updateMatrixWorld(true)
+ const pos=new T.Vector3(),offset=new T.Vector3(),normal=new T.Vector3()
+ const jac=new T.Matrix3()
+ p.traverse(m=>{
+  if(m.userData.wheel||wheels.has(m.parent)){wheels.add(m);return}
+  if(!m.isMesh)return
+  let g=m.geometry.clone().applyMatrix4(m.matrixWorld)
+  g.computeBoundingSphere()
+  if(g.boundingSphere.radius>.15)g=refine.modify(g)
+  const {position:a,normal:n}=g.attributes
+  for(let i=0;i<a.count;i++){
+   const x=a.getX(i),y=a.getY(i),z=a.getZ(i)
+   curve(x,y,z,pos)
+   a.setXYZ(i,pos.x,pos.y,pos.z)
+   for(let k=0;k<3;k++){
+    curve(x+(k===0 ? .0001 : 0),y+(k===1 ? .0001 : 0),z+(k===2 ? .0001 : 0),offset)
+    offset.sub(pos).multiplyScalar(10000).toArray(jac.elements,3*k)
+   }
+   normal.fromBufferAttribute(n,i).applyNormalMatrix(jac.invert().transpose())
+   n.setXYZ(i,normal.x,normal.y,normal.z)
+  }
+  m.geometry=g.applyMatrix4(m.matrixWorld.clone().invert())
+ })
+ const rackStart=p.children.length
  // Rack, camping equipment and tie-downs.
  for(const s of both){
   rod(p,trim,[-.714,.929,s*.779],[1.794,.929,s*.779],.025)
-  for(const x of [-.488,.468,1.532])round(p,trim,x,.882,s*.745,.105,.132,.069)
+  for(const x of [-.488,.468,1.532])round(p,trim,x,.845,s*.745,.105,.206,.069)
  }
  for(let j=0;j<10;j++)rod(p,steel,[-.686+j*.27,.919,-.773],[-.686+j*.27,.919,.773],.017)
  const pack=(x,y,z,w,h,d,c)=>{
@@ -207,7 +250,7 @@ if(i===3504){
  loop(p,steel,[[1.074,.862,.793],[1.124,1.026,.793],[1.079,1.205,.793]],.023)
  for(const x of [-.29,.72,1.487])rod(p,hide,[x,.914,.755],[x,1.076,.755],.015)
  // Olive minibike, with knobby tires, fork, engine fins and exhaust.
- const moto=group(p,0,.952,0)
+ const moto=group(p,0,.952,0);moto.scale.setScalar(1.09)
  for(const x of [-.424,.619])wheel(moto,x,.196,0,true)
  for(const s of both){
   const z=s*.094
@@ -238,5 +281,6 @@ if(i===3504){
  loop(moto,steel,[[-.074,.302,-.056],[-.109,.194,-.137],[.166,.153,-.149],[.541,.33,-.152]],.019)
  cyl(moto,chrome,.482,.342,-.156,.043,.376,'x').rotation.z=1.91
  ball(moto,red,.75,.469,0,.044,.026,.049)
+ for(const item of p.children.slice(rackStart))item.position.y+=.067
  return p
 }
