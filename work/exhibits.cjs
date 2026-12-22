@@ -11,5 +11,5 @@ const portal=concept(3503,"PTL","portal","Portal","Utopia Labs","A rounded spind
 Object.assign(portal.members[0],{label:"Flight",view:[.85,-.19],point:[.39,-.47,1.02],crop:[.65,.6,2.7]})
 portal.members.push({...portal.members[0],label:"Landed",ed:"PTL-L",view:[.768,.11],point:[.31,-.72,.91],thumb:"portal-landed.webp",ref:"portal-landed-side.webp"})
 const van=concept(3504,"T4","t4","Volkswagen","T4","A two-tone trail van with a snorkel, auxiliary lights, a roof-mounted minibike and a helmeted driver giving the peace sign.")
-Object.assign(van.members[0],{view:[.86,.135],point:[-.53,.30,.95],crop:[.37,.43,2.5]})
+Object.assign(van.members[0],{view:[.975,.047],point:[-.56,.45,1.02],crop:[.37,.43,2.5]})
 module.exports={records:[...records,yamato,lightning,star,portal,van],legacy}
