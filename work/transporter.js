@@ -225,6 +225,21 @@ if(i===3504){
  const shell=new T.LatheGeometry(section,96,pi/2,pi).rotateX(pi/2)
  const liner=new T.LatheGeometry([[.49,-.18],[.49,.137],[.46,.137],[.46,-.18],[.49,-.18]].map(([r,d])=>new T.Vector2(r,d)),96,pi/2,pi).rotateX(pi/2)
  const cap=new T.ShapeGeometry(new T.Shape(section.slice(0,-1))).rotateX(pi/2)
+ // Pull both feet back into the sill, fading out smoothly at the crown.
+ const recess=a=>.15*Math.cos(a)**6
+ const slope=a=>-.9*Math.cos(a)**5*Math.sin(a)
+ for(const g of [shell,liner]){
+  const {position,normal}=g.attributes
+  for(let i=0;i<position.count;i++){
+   const x=position.getX(i),y=position.getY(i),a=Math.atan2(y,x)
+   position.setZ(i,position.getZ(i)-recess(a))
+   const n=new T.Vector3().fromBufferAttribute(normal,i)
+   const k=n.z*slope(a)/(x*x+y*y)
+   n.set(n.x-y*k,n.y+x*k,n.z).normalize()
+   normal.setXYZ(i,n.x,n.y,n.z)
+  }
+ }
+ cap.translate(0,0,-recess(0))
  for(const x of axles)for(const sign of both){
   const flare=group(p,axleX(x),axleY,sign*1.08)
   flare.scale.z=sign
@@ -233,9 +248,10 @@ if(i===3504){
   for(const end of both)mesh(flare,cap,trim,0,0,0).scale.x=end
   for(let j=0;j<7;j++){
    const a=.14+j*(pi-.28)/6
-   const bolt=cyl(flare,black,.581*Math.cos(a),.581*Math.sin(a),.105,.017,.015)
+   const bolt=cyl(flare,black,.581*Math.cos(a),.581*Math.sin(a),.105-recess(a),.017,.015)
    bolt.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),
-    new T.Vector3(Math.cos(a),Math.sin(a),.78).normalize())
+    new T.Vector3(Math.cos(a),Math.sin(a),.78)
+     .addScaledVector(new T.Vector3(-Math.sin(a),Math.cos(a),0),.78*slope(a)/.581).normalize())
   }
  }
  const rackStart=p.children.length
