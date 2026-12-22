@@ -3,7 +3,8 @@ window.capture=(i,yaw,pitch,width,height,fill,bg,edition,existing)=>{
  model.rotation.y=yaw;model.updateMatrixWorld(true)
  renderer.setSize(width,height)
  camera.aspect=width/height;camera.fov=13;camera.updateProjectionMatrix()
- camera.position.set(0,17*Math.sin(pitch),17*Math.cos(pitch));camera.lookAt(0,0,0);camera.updateMatrixWorld()
+ const distance=i===3504 && yaw!==0 && pitch!==0 ? 10.5 : 17
+ camera.position.set(0,distance*Math.sin(pitch),distance*Math.cos(pitch));camera.lookAt(0,0,0);camera.updateMatrixWorld()
  let l=1e4,t=-1e4,r=-1e4,b=1e4,v=new T.Vector3()
  model.traverse(m=>{
   if(!m.geometry)return

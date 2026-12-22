@@ -43,7 +43,7 @@ function change(i,version=0){
 }
 function reset(){
  const [y,p]=aircraft().view
- yaw=idx===7?.714:y;pitch=Math.max(.065,Math.min(.38,p));zoom=1
+ yaw=idx===7?.714:y;pitch=Math.max(aircraft().i===3504 ? .035 : .065,Math.min(.38,p));zoom=1
  dirty=true;spin=false;$('.spin').style.background=''
 }
 function scale(v){zoom=T.MathUtils.clamp(zoom*v,.76,2.65);dirty=true}
