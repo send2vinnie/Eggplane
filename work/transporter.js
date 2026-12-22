@@ -2,7 +2,7 @@
 if(i===3504){
  const cream=mat(0xfff9e5,.16,.27),yellow=mat(0xffc52c,.19,.34)
  const trim=mat(0x29292a,.2,.52),rubber=mat(0x181719,.04,.59),black=mat(0x090a0d,.03,.57)
- const rim=mat(0x61574b,.56,.48),chrome=mat(0xbec3c5,.75,.27),steel=mat(0x545659,.58,.4)
+ const hub=mat(0x61574b,.56,.48),rim=mat(0x77726a,.46,.56),chrome=mat(0xbec3c5,.75,.27),steel=mat(0x545659,.58,.4)
  const amber=mat(0xf08015,.22,.2),red=mat(0xbb2219,.24,.25),lamp=mat(0xe2eff1,.46,.16)
  const tint=mat(0x293c48,.41,.14),olive=mat(0x626439,.2,.43),wood=mat(0x966538,.14,.52)
  const hide=mat(0x372922,.15,.55),line=mat(0x574a39,.14,.51)
@@ -22,7 +22,9 @@ if(i===3504){
   else{
    a.userData.wheel=true
    a.position.set(axleX(x),axleY,z*1.08)
-   a.scale.set(1.073,1.073,1.24)
+   // Side drawing measures 78 pixels across the tread for 233 between axles.
+   const scale=(axleX(axles[1])-axleX(axles[0]))*(78/233)/.854
+   a.scale.set(scale,scale,1.18)
   }
   hoop(a,rubber,0,0,0,.304,.114)
   cyl(a,rubber,0,0,0,.351,.279,'z')
@@ -42,8 +44,8 @@ if(i===3504){
     cyl(q,black,0,.168,.156,.035,.009,'z')
     if(n%2===0)cyl(q,chrome,0,.082,.186,.012,.017,'z')
    }
-   cyl(face,rim,0,0,.163,.107,.037,'z')
-   cyl(face,steel,0,0,.184,.058,.02,'z')
+   cyl(face,bike?hub:rim,0,0,.163,.107,.037,'z')
+   cyl(face,bike?steel:rim,0,0,.184,.058,.02,'z')
   }
  }
  // Recessed wheel wells and full-width two-tone body.
@@ -109,8 +111,9 @@ if(i===3504){
 
  }
  // Front fascia, radiator, headlamps and brush guard.
- round(p,trim,-2.009,-.613,0,.195,.238,2.046,.064)
- round(p,trim,1.986,-.688,0,.202,.254,2.045,.054)
+ const bumperY=-.688, bumperHeight=.254
+ round(p,trim,-2.009,bumperY,0,.195,bumperHeight,2.046,.064)
+ round(p,trim,1.986,bumperY,0,.202,bumperHeight,2.045,.054)
  round(p,black,-2.014,-.257,0,.058,.206,1.09)
  for(let j=0;j<4;j++)box(p,trim,-2.047,-.32+j*.045,0,.021,.016,1.078)
  round(p,black,-2.014,-.446,0,.044,.075,.962)
@@ -126,18 +129,18 @@ if(i===3504){
   round(a,lamp,-2.048,-.246,.714,.042,.186,.327,.018)
   for(let j=0;j<8;j++)box(a,0xb6c4c2,-2.071,-.245,.57+j*.041,.004,.124,.005)
   round(a,amber,-1.98,-.247,.933,.179,.211,.118)
-  round(a,black,-2.104,-.638,.749,.03,.096,.219)
-  round(a,lamp,-2.123,-.64,.749,.017,.057,.155)
-  cyl(a,rubber,-2.126,-.544,.268,.126,.12,'x')
-  cyl(a,chrome,-2.192,-.544,.268,.106,.023,'x')
-  ball(a,0xffdf62,-2.211,-.544,.268,.032,.093,.093)
+  round(a,black,-2.104,bumperY-.025,.749,.03,.096,.219)
+  round(a,lamp,-2.123,bumperY-.027,.749,.017,.057,.155)
+  cyl(a,rubber,-2.126,-.584,.268,.126,.12,'x')
+  cyl(a,chrome,-2.192,-.584,.268,.106,.023,'x')
+  ball(a,0xffdf62,-2.211,-.584,.268,.032,.093,.093)
   round(a,red,1.98,-.351,.895,.077,.325,.169)
   round(a,amber,1.999,-.311,.895,.064,.075,.171)
   round(a,red,2.09,-.684,.826,.021,.067,.155)
   hoop(a,chrome,2.014,-.848,.646,.048,.013).rotation.y=pi/2
  }
  loop(p,trim,[[-2.073,-.839,-.684],[-2.147,-.741,-.526],[-2.168,-.371,-.4],[-2.17,-.346,0],[-2.168,-.371,.4],[-2.147,-.741,.526],[-2.073,-.839,.684]],.039)
- rod(p,trim,[-2.155,-.708,-.507],[-2.155,-.708,.507],.033)
+ rod(p,trim,[-2.155,-.746,-.507],[-2.155,-.746,.507],.033)
  round(p,chrome,-2.104,-.841,0,.232,.179,1.012,.052).rotation.z=.33
  for(let j=-2;j<=2;j++)round(p,trim,-2.221,-.835,j*.159,.025,.086,.034)
  const badge=(x,y,s)=>{
@@ -191,7 +194,7 @@ if(i===3504){
  // Bend the assembled panels together so glazing, lamps and trim follow the coachwork.
  // Keep wheels circular and roof cargo rigid.
  const curve=(x,y,z,out)=>{
-  const hood=Math.max(0,-x-1.05) * Math.max(0,1-Math.abs(y-.04)*1.4)
+  const hood=T.MathUtils.smoothstep(y,-.54,-.33)*Math.max(0,-x-1.05) * Math.max(0,1-Math.abs(y-.04)*1.4)
   const h=Math.max(0,y+.08),corner=Math.min(1,Math.abs(z))
   const end=Math.max(0,Math.abs(x)-1.27)
   const crown=Math.max(0,y-.15)
@@ -232,7 +235,7 @@ if(i===3504){
   [.493,.159],[.485,.146],[.474,.095],[.464,-.17],[.637,-.17]
  ].map(([r,d])=>new T.Vector2(r,d))
  const shell=new T.LatheGeometry(section,96,pi/2,pi).rotateX(pi/2)
- const liner=new T.LatheGeometry([[.49,-.18],[.49,.137],[.46,.137],[.46,-.18],[.49,-.18]].map(([r,d])=>new T.Vector2(r,d)),96,pi/2,pi).rotateX(pi/2)
+ const liner=new T.LatheGeometry([[.49,-.18],[.49,.137],[.412,.137],[.412,-.18],[.49,-.18]].map(([r,d])=>new T.Vector2(r,d)),96,pi/2,pi).rotateX(pi/2)
  const cap=new T.ShapeGeometry(new T.Shape(section.slice(0,-1))).rotateX(pi/2)
  // Pull both feet back into the sill, fading out smoothly at the crown.
  const recess=a=>.15*Math.cos(a)**6
@@ -370,5 +373,7 @@ if(i===3504){
  cyl(moto,chrome,.482,.342,-.156,.043,.376,'x').rotation.z=1.91
  ball(moto,red,.75,.469,0,.044,.026,.049)
  for(const item of p.children.slice(rackStart))item.position.y+=.067
+ // Seat the new tread radius on the platform before the shared ground pass.
+ for(const part of p.children)part.position.y-=.07
  return p
 }
