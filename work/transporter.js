@@ -15,12 +15,13 @@ if(i===3504){
  }
  const both=[-1,1],axles=[-1.25,1.27],wy=-.933
  const wheels=new WeakSet()
+ const axleX=x=>x*.921, axleY=-.902
  const wheel=(g,x,y,z,bike=false)=>{
   const a=group(g,x,y,z)
   if(bike)a.scale.setScalar(.45)
   else{
    a.userData.wheel=true
-   a.position.set(x*.921,-.902,z*1.08)
+   a.position.set(axleX(x),axleY,z*1.08)
    a.scale.set(1.073,1.073,1.24)
   }
   hoop(a,rubber,0,0,0,.304,.114)
@@ -104,19 +105,7 @@ if(i===3504){
   cyl(side,trim,1.399,.433,.976,.181,.037,'z')
   cyl(side,tint,1.399,.433,.996,.149,.022,'z')
   hoop(side,steel,1.399,.433,1.008,.147,.007)
-  for(const x of axles){
-   const f=group(side,x,wy,.969)
-   const band=[]
-   for(const r of [.611,.497])for(let j=0;j<=48;j++){
-    const a=pi*(r>.5?j:48-j)/48
-    band.push([r*Math.cos(a),r*Math.sin(a)])
-   }
-   plate(f,trim,band,.084,.234,.031)
-   for(let j=0;j<7;j++){
-    const a=.14+j*(pi-.28)/6
-    cyl(f,black,.56*Math.cos(a),.56*Math.sin(a),.207,.016,.016,'z')
-   }
-  }
+
  }
  // Front fascia, radiator, headlamps and brush guard.
  round(p,trim,-2.009,-.613,0,.195,.238,2.046,.064)
@@ -226,6 +215,24 @@ if(i===3504){
   }
   m.geometry=g.applyMatrix4(m.matrixWorld.clone().invert())
  })
+ // Fit rigid, concentric arches after shaping the body. Both ends stay at axle height.
+ for(const x of axles)for(const sign of both){
+  const flare=group(p,axleX(x),axleY,sign*1.08)
+  flare.scale.z=sign
+  const band=[]
+  for(const r of [.59,.517])for(let j=0;j<=72;j++){
+   const a=pi*(r>.55?j:72-j)/72
+   band.push([r*Math.cos(a),r*Math.sin(a)])
+  }
+  // Recess the dark lining behind the lip, clear of the tire tread.
+  const liner=band.map(([x,y],i)=>i<73?[x*.96,y*.96]:[x*.91,y*.91])
+  plate(flare,rubber,liner,-.019,.268,.006)
+  plate(flare,trim,band,0,.326,.026)
+  for(let j=0;j<7;j++){
+   const a=.14+j*(pi-.28)/6
+   cyl(flare,black,.554*Math.cos(a),.554*Math.sin(a),.168,.016,.016,'z')
+  }
+ }
  const rackStart=p.children.length
  // Rack, camping equipment and tie-downs.
  for(const s of both){
@@ -245,10 +252,26 @@ if(i===3504){
  round(p,olive,-.296,1.341,-.51,.176,.063,.069)
  cyl(p,trim,-.416,1.344,-.503,.046,.034)
  for(const s of both)rod(p,hide,[-.446,.984,-.51+s*.108],[-.141,1.291,-.51+s*.108],.011)
- cyl(p,wood,.469,1.023,.736,.026,1.93,'x')
- plate(p,steel,[[-.823,1.023],[-.75,.949],[-.483,.949],[-.483,1.101],[-.75,1.101]],.737,.04)
- loop(p,steel,[[1.074,.862,.793],[1.124,1.026,.793],[1.079,1.205,.793]],.023)
- for(const x of [-.29,.72,1.487])rod(p,hide,[x,.914,.755],[x,1.076,.755],.015)
+ // Separate shovel and pickaxe secured along the driver's roof rail.
+ const forged=mat(0x989794,.54,.37)
+ const shovel=group(p,-.368,1.034,.817)
+ plate(shovel,forged,[[-.402,0],[-.35,-.076],[-.26,-.113],[0,-.113],[0,.113],[-.26,.113],[-.35,.076]],0,.032,.009)
+ cyl(shovel,wood,.32,0,0,.025,.69,'x')
+ cyl(shovel,steel,-.026,0,.013,.034,.214,'x')
+ for(const s of both)rod(shovel,trim,[.644,0,0],[.773,s*.082,0],.018)
+ rod(shovel,trim,[.773,-.082,0],[.773,.082,0],.023)
+ const pick=group(p,.88,1.011,.82)
+ cyl(pick,wood,.415,0,0,.031,.96,'x')
+ for(let j=0;j<6;j++)cyl(pick,hide,.661+j*.036,0,0,.034,.021,'x')
+ const blade=[]
+ for(const edge of [1,-1])for(let j=0;j<=40;j++){
+  const t=edge*(j/20-1)
+  blade.push([.132*t*t+edge*.048*(1-t*t),t*.277])
+ }
+ plate(pick,forged,blade,0,.044,.005)
+ cyl(pick,steel,0,0,0,.053,.079,'z')
+ cyl(pick,wood,0,0,.041,.029,.01,'z')
+ for(const x of [-.162,.223,1.186,1.497])round(p,trim,x,.987,.815,.044,.147,.092,.016)
  // Olive minibike, with knobby tires, fork, engine fins and exhaust.
  const moto=group(p,0,.952,0);moto.scale.setScalar(1.09)
  for(const x of [-.424,.619])wheel(moto,x,.196,0,true)
