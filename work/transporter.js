@@ -215,22 +215,27 @@ if(i===3504){
   }
   m.geometry=g.applyMatrix4(m.matrixWorld.clone().invert())
  })
- // Fit rigid, concentric arches after shaping the body. Both ends stay at axle height.
+ // Sweep the sloping shoulder from the body seam to a rolled lip above the tread.
+ // Each section point gives the radius from the axle and the outward distance.
+ const section=[
+  [.637,-.17],[.637,-.038],[.628,.016],[.611,.053],
+  [.577,.102],[.539,.146],[.523,.158],[.505,.163],
+  [.493,.159],[.485,.146],[.474,.095],[.464,-.17],[.637,-.17]
+ ].map(([r,d])=>new T.Vector2(r,d))
+ const shell=new T.LatheGeometry(section,96,pi/2,pi).rotateX(pi/2)
+ const liner=new T.LatheGeometry([[.49,-.18],[.49,.137],[.46,.137],[.46,-.18],[.49,-.18]].map(([r,d])=>new T.Vector2(r,d)),96,pi/2,pi).rotateX(pi/2)
+ const cap=new T.ShapeGeometry(new T.Shape(section.slice(0,-1))).rotateX(pi/2)
  for(const x of axles)for(const sign of both){
   const flare=group(p,axleX(x),axleY,sign*1.08)
   flare.scale.z=sign
-  const band=[]
-  for(const r of [.59,.517])for(let j=0;j<=72;j++){
-   const a=pi*(r>.55?j:72-j)/72
-   band.push([r*Math.cos(a),r*Math.sin(a)])
-  }
-  // Recess the dark lining behind the lip, clear of the tire tread.
-  const liner=band.map(([x,y],i)=>i<73?[x*.96,y*.96]:[x*.91,y*.91])
-  plate(flare,rubber,liner,-.019,.268,.006)
-  plate(flare,trim,band,0,.326,.026)
+  mesh(flare,shell,trim,0,0,0)
+  mesh(flare,liner,rubber,0,0,0)
+  for(const end of both)mesh(flare,cap,trim,0,0,0).scale.x=end
   for(let j=0;j<7;j++){
    const a=.14+j*(pi-.28)/6
-   cyl(flare,black,.554*Math.cos(a),.554*Math.sin(a),.168,.016,.016,'z')
+   const bolt=cyl(flare,black,.581*Math.cos(a),.581*Math.sin(a),.105,.017,.015)
+   bolt.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),
+    new T.Vector3(Math.cos(a),Math.sin(a),.78).normalize())
   }
  }
  const rackStart=p.children.length
