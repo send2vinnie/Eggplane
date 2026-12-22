@@ -26,7 +26,8 @@ if(i===3504){
    a.scale.set(1.06,1.06,1.31)
   }
   hoop(a,rubber,0,0,0,.304,.114)
-  cyl(a,rubber,0,0,0,.351,.279,'z')
+  if(bike)cyl(a,rubber,0,0,0,.351,.279,'z')
+  else cyl(a,black,0,0,0,.239,.064,'z')
   const block=bike?new T.BoxGeometry(.073,.042,.105):new RoundedBoxGeometry(.069,.048,.112,1,.008)
   for(let j=0;j<32;j++)for(let k=-1;k<=1;k++){
    const q=group(a);q.rotation.z=(j+.32*(k===0))*pi/16
@@ -37,20 +38,42 @@ if(i===3504){
    const face=group(a);face.scale.z=sign
    hoop(face,rubber,0,0,.123,.293,.025)
    if(!bike){
-    hoop(face,rubber,0,0,.132,.266,.009)
-    hoop(face,hub,0,0,.149,.23,.012)
-    hoop(face,black,0,0,.149,.199,.007)
-    hoop(face,black,0,0,.179,.106,.006)
+    // Hollow tire bead and rolled steel barrel. The face sits deep inside the lip.
+    const revolve=(material,profile)=>mesh(face,new T.LatheGeometry(
+     profile.map(([radius,depth])=>new T.Vector2(radius,depth)),80
+    ).rotateX(pi/2),material,0,0,0)
+    revolve(rubber,[[.365,0],[.365,.089],[.353,.122],[.328,.14],[.287,.149],
+     [.259,.146],[.231,.132],[.229,0],[.365,0]])
+    hoop(face,rubber,0,0,.146,.265,.006)
+    revolve(rim,[[.236,0],[.236,.121],[.24,.132],[.237,.14],[.228,.141],
+     [.219,.133],[.214,.101],[.207,.081],[.195,.071],[.194,.045],[.213,0],[.236,0]])
+    const dish=new T.Shape()
+    dish.absarc(0,0,.201,0,2*pi,false)
+    for(let n=0;n<10;n++){
+     const angle=n*pi/5,hole=new T.Path()
+     hole.absarc(.155*Math.cos(angle),.155*Math.sin(angle),.032,0,2*pi,true)
+     dish.holes.push(hole)
+    }
+    mesh(face,new T.ExtrudeGeometry(dish,{depth:.015,bevelThickness:.004,
+     bevelSize:.004,bevelSegments:2,curveSegments:16}),rim,0,0,.049)
+    cyl(face,hub,0,0,.074,.104,.023,'z')
+    hoop(face,black,0,0,.085,.101,.004)
+    cyl(face,rim,0,0,.089,.054,.026,'z')
+    for(let n=0;n<5;n++){
+     const angle=n*2*pi/5
+     cyl(face,steel,.079*Math.cos(angle),.079*Math.sin(angle),.092,.013,.018,'z')
+    }
+    continue
    }
-   hoop(face,bike?chrome:rim,0,0,.146,.228,.018)
-   cyl(face,bike?steel:rim,0,0,.142,.22,.024,'z')
+   hoop(face,chrome,0,0,.146,.228,.018)
+   cyl(face,steel,0,0,.142,.22,.024,'z')
    for(let n=0;n<10;n++){
     const q=group(face);q.rotation.z=n*pi/5
     cyl(q,black,0,.168,.156,.035,.009,'z')
-    if(n%2===0)cyl(q,bike?chrome:hub,0,.082,.186,.016,.022,'z')
+    if(n%2===0)cyl(q,chrome,0,.082,.186,.016,.022,'z')
    }
-   cyl(face,bike?hub:rim,0,0,.163,.107,.037,'z')
-   cyl(face,bike?steel:rim,0,0,.184,.058,.02,'z')
+   cyl(face,hub,0,0,.163,.107,.037,'z')
+   cyl(face,steel,0,0,.184,.058,.02,'z')
   }
  }
  // Recessed wheel wells and full-width two-tone body.
